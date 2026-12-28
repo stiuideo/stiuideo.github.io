@@ -13,7 +13,6 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 ## Como trabalhamos
 - O autor programa pouco e é leigo em Git: linguagem simples, em português, respostas curtas, trabalho grande em partes.
 - **Fatias pequenas**: plano curto → construir → testes automáticos → link para ele testar → correções → próxima fatia. Não emende fatias sem a aprovação dele.
-- Antes de cada fatia, diga se vale seguir no mesmo modelo ou trocar.
 - Decisão visual nova: ofereça opções para ele testar e escolher, com recomendação. O que está em "Receitas" já foi decidido: não mude sem ele pedir.
 - Peça permissão antes de mudança grande ou difícil de desfazer e **antes de qualquer envio à `main`**, que vai ao ar na hora.
 - Commits pequenos, em português.
@@ -28,9 +27,9 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 - [x] **1. Mesa**: obras reais a partir de uma lista única, com imagens leves em arquivos (sem base64); filtros; coleções; claro e escuro; no ar em `/novo`.
 - [x] **2a. Endereços**: um endereço próprio por obra e por coleção, com título, descrição e imagem ao compartilhar.
 - [x] **2b. Obra aberta**: revisão de obra única, coleção (com descrição), texto, vitrine de jogo e ferramenta (trailer, prints), "conversa com" e lupa.
-- [ ] **3. Acabamento**: fitas, celular em aparelho de verdade, página 404, endereços antigos (`/games/`, `/texts/`, `/photos/`, `/illustrations/`, `/social/`) levando aos novos.
+- [x] **3. Acabamento**: página 404, desvios dos endereços antigos (prontos, entram na troca), marca de versão nos arquivos, revisão das fitas e do celular.
 - [ ] **4. Oficina das obras**: ferramenta só do autor, página local aberta no Chrome ou Edge, que lê e grava na pasta do site no PC dele (File System Access API): adicionar, editar, ordenar e tirar obras, reduzir imagens, escolher "conversa com", ver na mesa. Ele envia pelo GitHub Desktop.
-- [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo.
+- [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo. Rodar `gera.mjs` com `--antigos`, tirar o `noindex` (menos da 404) e deixar `/social/` sumir.
 - Depois: "Sobre Mim" (fotos, textos e um grafo navegável de referências; a porta é a máquina de escrever Hermes Baby laranja avermelhada) e o grafo das obras ligadas por "conversa com".
 
 ## Arquitetura das obras
@@ -60,6 +59,7 @@ Os valores valem como estão em `novo/mesa.js`, `novo/fitas.js` e `novo/site.css
 - **Texto "Folha larga"**: `TEXTO`. Até 76 letras por linha, letra 18, entrelinha 160%, título 42, "conversa com" no fim.
 - **Fitas** (redes): três fitas crepe na beirada direita, embaixo, sempre visíveis, só ícone até passar o mouse. Instagram https://www.instagram.com/stiuideo.art/ , YouTube https://www.youtube.com/@stiuideo.content , Apoia.se com coração: "Apoie meu trabalho" / "sua doação mantém um artista independente criando".
 - **Celular**: `CEL`. Grade em ritmo misto (textos e obras deitadas ocupam a linha, as de pé vão em par), uma fita só que solta as três, filtros abertos em duas linhas. Lupa com pinça, toque duplo e arrastar.
+- **Página 404**: "Só ficou o alfinete." / "A folha que você procura não está nesta mesa." Canto rasgado preso no alfinete, marca clara da folha na mesa, teclas "ver a mesa" e "uma ao acaso".
 - **Respiro no topo**: 18px em cima, 14px embaixo.
 
 ## Protótipo em `novo/`
@@ -82,6 +82,9 @@ HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `py
 - Mexeu em `obras.json`, nos textos ou em `novo/index.html`: rodar `node oficina/gera.mjs` da raiz (`--paginas` pula as imagens). Ele recusa endereço repetido ou com nome de pasta do site.
 - `oficina/` não vai para o ar: `paginas.js` (páginas) e `cartao.js` (imagem: obra inteira sobre a mesa de corte, escolha do autor) são para a Oficina da fatia 4 reaproveitar.
 - Na troca (fatia 5), mudar `PASTA` e `SITE` em `oficina/gera.mjs` e os endereços da cabeça de `index.html`, e gerar de novo.
+- `404.html` também é gerado, com caminho absoluto: o GitHub Pages só o usa quando está na raiz, então até a troca ele é visto em `/novo/404.html`.
+- `/#jogos`, `/#fotos` etc. abrem a mesa filtrada. Endereços antigos: `/games/`, `/texts/`, `/photos/` e `/illustrations/` levam a esses filtros (`ANTIGOS` em `paginas.js`). `/social/` não tem desvio, por decisão do autor.
+- **Marca de versão**: o `gera.mjs` põe `?v=...` nos arquivos e `data-v` nos dados, para o navegador não misturar versão velha com nova. Mexeu em qualquer `.js`, `.css`, texto ou `obras.json`: rodar o gerador antes do commit. As imagens não têm marca: ao trocar a imagem de uma obra mantendo o `id`, a antiga pode durar 10 minutos.
 - No `mesa.js`, caminhos usam `RAIZ`, porque o endereço da página muda quando uma obra abre.
 
 ## Conteúdo
