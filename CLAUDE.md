@@ -27,7 +27,7 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 - [x] **0. Preparo**: `site-antigo`, este guia e o protótipo aprovado em `novo/`.
 - [x] **1. Mesa**: obras reais a partir de uma lista única, com imagens leves em arquivos (sem base64); filtros; coleções; claro e escuro; no ar em `/novo`.
 - [x] **2a. Endereços**: um endereço próprio por obra e por coleção, com título, descrição e imagem ao compartilhar.
-- [ ] **2b. Obra aberta**: revisão de obra única, coleção (com descrição), texto, vitrine de jogo e ferramenta (trailer, prints), "conversa com" e lupa.
+- [x] **2b. Obra aberta**: revisão de obra única, coleção (com descrição), texto, vitrine de jogo e ferramenta (trailer, prints), "conversa com" e lupa.
 - [ ] **3. Acabamento**: fitas, celular em aparelho de verdade, página 404, endereços antigos (`/games/`, `/texts/`, `/photos/`, `/illustrations/`, `/social/`) levando aos novos.
 - [ ] **4. Oficina das obras**: ferramenta só do autor, página local aberta no Chrome ou Edge, que lê e grava na pasta do site no PC dele (File System Access API): adicionar, editar, ordenar e tirar obras, reduzir imagens, escolher "conversa com", ver na mesa. Ele envia pelo GitHub Desktop.
 - [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo.
@@ -66,10 +66,13 @@ Os valores valem como estão em `novo/mesa.js`, `novo/fitas.js` e `novo/site.css
 HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `python3 -m http.server -d novo`.
 - `mesa.js` (grade, filtros, coleções, obra aberta), `fitas.js`, `lupa.js`, `texturas.js`, `site.css`, `fontes.css` com os arquivos em `fontes/`.
 - `obras.json`: a lista única, uma obra por linha, na ordem da mesa. Coleção é um item com `obras` dentro.
-  - Todas: `id`, `endereco`, `tipo`, `titulo`, `tam` (colunas na mesa), `conversa` (ids), `original` (caminho no repositório). Opcionais: `ano`, `tecnica`, `descricao`, `status`, `link` (`texto`, `url`), `prints` (endereços de imagem), `lingua`.
+  - Todas: `id`, `endereco`, `tipo`, `titulo`, `tam` (colunas na mesa), `conversa` (ids), `original` (caminho no repositório). Opcionais: `ano`, `tecnica`, `descricao`, `status`, `link` (`texto`, `url`), `lingua`.
+  - Vitrine (jogo ou ferramenta): `trailer` (endereço do YouTube ou de um arquivo de vídeo; só carrega no clique), `trailer_capa` (sem ela, usa a capa da obra) e `prints`, cada um com `id`, `proporcao`, `cor` e `titulo` opcional, com imagens em `obras/mesa` e `obras/grande` como as outras. Convenção do id: `ID-1`, `ID-2`.
   - Com imagem: `proporcao` (largura ÷ altura) e `cor` (média, aparece enquanto a imagem carrega).
   - Texto: `arquivo` (em `textos/`), `data`, `grifo`, `trecho_de` (palavras em que o trecho da mesa começa).
-  - Coleção: `capa` (id). Folha sem `titulo` se chama "Coleção, número".
+  - Coleção: `capa` (id); também aceita `ano`, `tecnica`, `descricao`, `lingua` e `conversa`. O "conversa com" dela junta o que as folhas citam fora dela (até três).
+  - Quadrinho em conjunto: a ordem de `obras` é a ordem de leitura; o cartão ganha a tecla "ler".
+  - Folha sem `titulo` se chama "Coleção, número".
 - Os `id` sorteiam a leve inclinação de cada folha e o monte das pilhas: mudar um `id` muda o arranjo aprovado.
 - Imagens em `obras/mesa/ID.webp` (lado maior 1100, qualidade 80) e `obras/grande/ID.webp` (2000, 84), em sRGB. A grande só carrega ao abrir a obra ou a lupa.
 
