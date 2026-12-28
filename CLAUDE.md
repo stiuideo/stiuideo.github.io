@@ -26,7 +26,8 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 ## Fatias
 - [x] **0. Preparo**: `site-antigo`, este guia e o protótipo aprovado em `novo/`.
 - [x] **1. Mesa**: obras reais a partir de uma lista única, com imagens leves em arquivos (sem base64); filtros; coleções; claro e escuro; no ar em `/novo`.
-- [ ] **2. Obra aberta**: obra única, coleção, texto, vitrine de jogo e ferramenta, "conversa com", lupa. Um endereço próprio por obra, com imagem e título ao compartilhar (páginas estáticas geradas, pois `#obra` não serve para isso).
+- [x] **2a. Endereços**: um endereço próprio por obra e por coleção, com título, descrição e imagem ao compartilhar.
+- [ ] **2b. Obra aberta**: revisão de obra única, coleção (com descrição), texto, vitrine de jogo e ferramenta (trailer, prints), "conversa com" e lupa.
 - [ ] **3. Acabamento**: fitas, celular em aparelho de verdade, página 404, endereços antigos (`/games/`, `/texts/`, `/photos/`, `/illustrations/`, `/social/`) levando aos novos.
 - [ ] **4. Oficina das obras**: ferramenta só do autor, página local aberta no Chrome ou Edge, que lê e grava na pasta do site no PC dele (File System Access API): adicionar, editar, ordenar e tirar obras, reduzir imagens, escolher "conversa com", ver na mesa. Ele envia pelo GitHub Desktop.
 - [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo.
@@ -65,12 +66,20 @@ Os valores valem como estão em `novo/mesa.js`, `novo/fitas.js` e `novo/site.css
 HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `python3 -m http.server -d novo`.
 - `mesa.js` (grade, filtros, coleções, obra aberta), `fitas.js`, `lupa.js`, `texturas.js`, `site.css`, `fontes.css` com os arquivos em `fontes/`.
 - `obras.json`: a lista única, uma obra por linha, na ordem da mesa. Coleção é um item com `obras` dentro.
-  - Todas: `id`, `tipo`, `titulo`, `tam` (colunas na mesa), `conversa` (ids), `original` (caminho no repositório). Opcionais: `ano`, `tecnica`, `descricao`, `status`, `link` (`texto`, `url`), `prints` (endereços de imagem), `lingua`.
+  - Todas: `id`, `endereco`, `tipo`, `titulo`, `tam` (colunas na mesa), `conversa` (ids), `original` (caminho no repositório). Opcionais: `ano`, `tecnica`, `descricao`, `status`, `link` (`texto`, `url`), `prints` (endereços de imagem), `lingua`.
   - Com imagem: `proporcao` (largura ÷ altura) e `cor` (média, aparece enquanto a imagem carrega).
   - Texto: `arquivo` (em `textos/`), `data`, `grifo`, `trecho_de` (palavras em que o trecho da mesa começa).
   - Coleção: `capa` (id). Folha sem `titulo` se chama "Coleção, número".
 - Os `id` sorteiam a leve inclinação de cada folha e o monte das pilhas: mudar um `id` muda o arranjo aprovado.
 - Imagens em `obras/mesa/ID.webp` (lado maior 1100, qualidade 80) e `obras/grande/ID.webp` (2000, 84), em sRGB. A grande só carrega ao abrir a obra ou a lupa.
+
+## Endereços e compartilhamento
+- `stiuideo.com/endereco/`, sem a categoria. O campo `endereco` nasce do título e **não muda depois**, para não quebrar links. Folha de coleção não tem endereço próprio.
+- Cada endereço é uma pasta com um `index.html` gerado: cópia de `novo/index.html` com `<base href="../">` e a cabeça própria. **Não editar à mão.**
+- Mexeu em `obras.json`, nos textos ou em `novo/index.html`: rodar `node oficina/gera.mjs` da raiz (`--paginas` pula as imagens). Ele recusa endereço repetido ou com nome de pasta do site.
+- `oficina/` não vai para o ar: `paginas.js` (páginas) e `cartao.js` (imagem: obra inteira sobre a mesa de corte, escolha do autor) são para a Oficina da fatia 4 reaproveitar.
+- Na troca (fatia 5), mudar `PASTA` e `SITE` em `oficina/gera.mjs` e os endereços da cabeça de `index.html`, e gerar de novo.
+- No `mesa.js`, caminhos usam `RAIZ`, porque o endereço da página muda quando uma obra abre.
 
 ## Conteúdo
 - O autor só vai atualizar o conteúdo no fim, com a Oficina das obras pronta. Até lá, não trocar nada; os cinco jogos ficam.

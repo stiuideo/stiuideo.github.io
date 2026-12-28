@@ -26,10 +26,12 @@ const FILTRO = { onde: 'toda', saida: 'juntas', tempo: 120, folga: 8, torto: 20,
 const ABAIXO = 'M12 3v13M6 11l6 6 6-6M4 21h16', FORA_ = 'M9 5H4v15h15v-5M13 4h7v7M20 4l-9 9', PLAY = 'M7 4l13 8-13 8z';
 
 /* ---------- a lista única ---------- */
-const caminho = (pasta, id) => new URL(`obras/${pasta}/${id}.webp`, document.baseURI).href;
+// RAIZ: a pasta da mesa, guardada na chegada, porque o endereço muda quando uma obra abre
+const RAIZ = new URL('./', document.baseURI).href, caminho = (pasta, id) => `${RAIZ}obras/${pasta}/${id}.webp`, ONDE = {}, ENDERECO = {};
 function recebe(lista) {
   const guarda = (o, dono) => { obras[o.id] = { ...o, tipo: o.tipo || dono.tipo, titulo: o.titulo || dono.titulo, r: o.proporcao || .66, fio: o.conversa || [] }; if ((o.tipo || dono.tipo) !== 'texto') { IMG[o.id] = caminho('mesa', o.id); GR[o.id] = caminho('grande', o.id); } };
   for (const o of lista) {
+    if (o.endereco) { ONDE[o.id] = o.endereco; ENDERECO[o.endereco] = o.id; }
     if (!o.obras) { guarda(o); PECAS.push(o.id); continue; }
     if (!o.obras.length) continue;
     o.obras.forEach(f => { guarda(f, o); DONO[f.id] = o.id; }); PECAS.push('@' + o.id); PILHA.capas[o.id] = o.capa || o.obras[0].id;
@@ -66,7 +68,7 @@ function folha(t, id, o) {
   const ob = el('article', 'ob'), gira = el('div', 'gira'), sb = el('i', 'sb'), corpo = el('div', 'corpo'), p = el('div', 'papel'), pino = el('span', 'sin'), e = t.els[id] = { id, ob, gira, sb, corpo, pino };
   if (o.titulo_) { ob.classList.add('texto', 'titulo'); const z = el('div', 'miolo'), b = el('button', 'bt'); b.innerHTML = ico(VOLTA); b.setAttribute('aria-label', 'Fechar a coleção'); b.onclick = ev => { ev.stopPropagation(); fecha(); }; z.append(el('h2', '', o.nome), el('p', '', conta(o)), b); p.append(z); }
   else if (o.tipo === 'texto') { ob.classList.add('texto'); const z = el('div', 'miolo'), m = el('p'); m.append(el('mark', '', o.grifo)); z.append(el('h2', '', o.titulo), ...(o.grifo ? [m] : []), el('p', '', comeco(MD[id], o.trecho_de))); z.lang = o.lingua || 'pt-BR'; e.miolo = z; e.inteiro = el('div', 'inteiro'); e.inteiro.lang = o.lingua || 'pt-BR'; p.append(z, e.inteiro); }
-  else { const i = e.img = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.style.background = o.cor || ''; i.src = IMG[id]; i.alt = chamada(id); i.draggable = false; p.append(i); if (DONO[id]) p.append(el('i', 'verso')); }
+  else { const i = e.img = el('img'); i.loading = 'lazy'; i.decoding = 'async'; p.style.background = o.cor || ''; i.src = IMG[id]; i.alt = chamada(id); i.draggable = false; p.append(i); if (DONO[id]) p.append(el('i', 'verso')); }
   pino.innerHTML = PINO; ob.style.setProperty('--sb', TONS[o.tipo]); corpo.append(p); gira.append(sb, corpo);
   if (DONO[id] && !o.titulo_) { const c = e.cinta = el('span', 'cinta'), C = COL[DONO[id]]; c.append(el('b', '', C.nome), document.createTextNode(conta(C))); corpo.append(c); pino.append(el('span', 'num', C.folhas.length)); }
   gira.append(pino); if (o.tipo !== 'texto' && !o.titulo_) gira.append(e.nome = el('span', 'nome', o.titulo)); ob.append(gira); ob.style.setProperty('--giro', acaso(id) * MAT.giro + 'deg'); t.cx.append(ob);
@@ -80,7 +82,7 @@ function folha(t, id, o) {
 function site(L) {
   const s = el('div', 'site'), topo = el('header', 'topo'), f = el('nav', 'filtros'), tema = el('button', 'bt'), volta = el('button', 'bt volta'), area = el('section', 'area'), base = el('div', 'base'), tintas = document.createElementNS(NS, 'svg'), chao = document.createElementNS(NS, 'svg'), cx = el('div', 'obras'), pe = el('div', 'pe'), sobe = el('button', 'bt'), veu = el('i', 'veu');
   const t = { lado: L, s, topo, f, tema, base, tintas, chao, cx, veu, els: {}, vez: 0, relogios: [], W: 0, g: null, exp: false };
-  f.setAttribute('aria-label', 'Filtrar obras'); volta.innerHTML = ico(VOLTA); volta.setAttribute('aria-label', 'Voltar para a mesa'); volta.onclick = fecha; const marca = el('b'), casa = el('a', '', 'stiuideo'); casa.href = './'; casa.setAttribute('aria-label', 'stiuideo, página inicial'); casa.onclick = ev => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return; ev.preventDefault(); inicio(); }; marca.append(casa); topo.append(marca, volta, f, tema); area.onclick = ev => { if (aberta && !ev.target.closest('.ob,button,a')) fecha(); };
+  f.setAttribute('aria-label', 'Filtrar obras'); volta.innerHTML = ico(VOLTA); volta.setAttribute('aria-label', 'Voltar para a mesa'); volta.onclick = fecha; const marca = el('b'), casa = el('a', '', 'stiuideo'); casa.href = RAIZ; casa.setAttribute('aria-label', 'stiuideo, página inicial'); casa.onclick = ev => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return; ev.preventDefault(); inicio(); }; marca.append(casa); topo.append(marca, volta, f, tema); area.onclick = ev => { if (aberta && !ev.target.closest('.ob,button,a')) fecha(); };
   // sair do topo inteiro (pilha e fileira) é o que recolhe; passear entre as etiquetas não
   topo.onpointerenter = () => clearTimeout(t.sai); topo.onpointerleave = ev => { clearTimeout(t.vem); if (!dedo(ev) && fq(t).como === 'mouse' && t.exp) t.sai = setTimeout(() => recolhe(t), 380); };
   tema.onclick = trocaTema; sobe.innerHTML = ico(CIMA); sobe.setAttribute('aria-label', 'Voltar ao topo'); sobe.onclick = () => scrollTo({ top: 0, behavior: calmo.matches ? 'instant' : 'smooth' });
@@ -181,7 +183,7 @@ function montaFicha(t, id) {
   const k = el('p', 'teclas'); if (o.link?.url) { const b = tecla(o.link.texto, o.tipo === 'ferramenta' ? ABAIXO : FORA_, o.link.url); b.classList.add('forte'); k.append(b); } const v = tecla('', VOLTA, fecha); v.setAttribute('aria-label', 'Voltar para a mesa'); k.prepend(v); X.push(k); d.append(...X); return e;
 }
 function montaPrints(t, id) { // prints: endereços de imagem na lista; o trailer entra na fatia 2
-  return (obras[id].prints || []).map((u, i) => { const p = 'X-print' + (i + 1), e = peca(t, p, id, 'print'); if (!e.dentro.firstChild) { const m = el('img'); m.src = u; m.alt = `${obras[id].titulo}, imagem ${i + 1}`; e.dentro.append(m); } return p; });
+  return (obras[id].prints || []).map((u, i) => { const p = 'X-print' + (i + 1), e = peca(t, p, id, 'print'); if (!e.dentro.firstChild) { const m = el('img'); m.src = new URL(u, RAIZ).href; m.alt = `${obras[id].titulo}, imagem ${i + 1}`; e.dentro.append(m); } return p; });
 }
 /* ---------- o texto aberto: a folha manda na largura, o resto se ajeita em volta ---------- */
 const ANTES = 'M15 4l-8 8 8 8', DEPOIS = 'M9 4l8 8-8 8'; let folha0 = 0, NOTA = '';
@@ -280,20 +282,25 @@ function toca(t, id) {
   if (id === aberta) { if (obras[id].tipo !== 'texto') { perto = !perto; vai(perto ? 0 : 0); } return; }
   if (k) return abreCol(k); abreObra(id);
 }
+// troca a imagem da mesa pela grande, sem piscar
+function afina(id, ms) { const e = sites[0].els[id]; if (GR[id] && !e.nitida) { const i = new Image(); i.src = GR[id]; i.decode().then(() => setTimeout(() => { e.nitida = i.src; if (aberta === id) e.img.src = i.src; }, ms)).catch(() => {}); } }
 function abreObra_(id) {
   traz([id], GR);   if (!aberta) voltaY = scrollY; vindo = aberta; aberta = id; folha0 = 0; perto = false; vai(0); const t = sites[0], e = t.els[id];
-  if (GR[id] && !e.nitida) { const i = new Image(); i.src = GR[id]; i.decode().then(() => setTimeout(() => { e.nitida = i.src; if (aberta === id) e.img.src = i.src; }, T(800))).catch(() => {}); }
+  afina(id, T(800));
   setTimeout(() => { if (aberta === id) (t.els['X-ficha']?.ob.querySelector('button') || t.els['X-vira']?.ob.querySelector('button') || e.inteiro?.querySelector('.cabeca button'))?.focus({ preventScroll: true }); }, espera(950));
 }
 // mudou a receita: se há obra aberta, as folhas andam até o arranjo novo
 /* ---------- cada obra tem endereço próprio, e o voltar do aparelho fecha o que está aberto ---------- */
-const prof = () => history.state?.prof || 0, marcaRota = (id, extra) => { const e = { prof: prof() + 1, id, ...extra }; try { history.pushState(e, '', '#' + id); } catch { try { history.pushState(e, ''); } catch {} } };
+const enderecoDe = id => RAIZ + (ONDE[id] ? ONDE[id] + '/' : ''), noEndereco = () => ENDERECO[decodeURIComponent(location.pathname.slice(new URL(RAIZ).pathname.length)).split('/')[0]];
+const prof = () => history.state?.prof || 0, marcaRota = (id, extra) => { const e = { prof: prof() + 1, id, ...extra }; try { history.pushState(e, '', enderecoDe(id)); } catch { try { history.pushState(e, ''); } catch {} } };
 function abreObra(id) { if (id === aberta) return; marcaRota(id); abreObra_(id); }
 function abreCol(k) { if (k === aberta) return; marcaRota(k); abreCol_(k); }
-function fecha() { if (!aberta) return; const n = prof(); if (!n) { try { history.replaceState(null, '', location.pathname); } catch {} return fecha_(); } history.go(-n); setTimeout(() => { if (aberta) fecha_(); }, 350); }
+function fecha() { if (!aberta) return; const n = prof(); if (!n) { try { history.replaceState(null, '', RAIZ); } catch {} return fecha_(); } history.go(-n); setTimeout(() => { if (aberta) fecha_(); }, 350); }
 // home: fecha o que estiver aberto, mostra todas as obras e volta ao topo
 function inicio() { window.LUPA?.guarda(); sites.forEach(recolhe); if (aberta) { filtro = 'todos'; voltaY = 0; return fecha(); } if (filtro !== 'todos') return filtrar('todos'); scrollTo({ top: 0, behavior: calmo.matches ? 'instant' : 'smooth' }); }
-function segueRota() { const id = history.state?.id || decodeURIComponent(location.hash.slice(1)); if (window.LUPA?.aberta && !history.state?.lupa) { LUPA.guarda(); if (id === aberta) return; } if (obras[id] || COL[id]) { if (id !== aberta) COL[id] ? abreCol_(id) : DONO[id] ? abreCol_(DONO[id]) : abreObra_(id); } else if (aberta) fecha_(); }
+function segueRota() { const id = history.state?.id || noEndereco(); if (window.LUPA?.aberta && !history.state?.lupa) { LUPA.guarda(); if (id === aberta) return; } if (obras[id] || COL[id]) { if (id !== aberta) COL[id] ? abreCol_(id) : DONO[id] ? abreCol_(DONO[id]) : abreObra_(id); } else if (aberta) fecha_(); }
+// quem chega pelo link de uma obra já a encontra aberta; a mesa fica por baixo, para o voltar
+function chegada() { const id = history.state?.id || noEndereco(); if (!COL[id] && !obras[id]) return; aberta = DONO[id] || id; sites[0].ultima = ehObra(aberta) ? aberta : null; nomeia(); if (!history.state?.prof) try { history.replaceState(null, '', RAIZ); history.pushState({ prof: 1, id: aberta }, '', enderecoDe(aberta)); } catch {} }
 try { history.scrollRestoration = 'manual'; } catch {} // o anel de foco só aparece para quem navega pelo teclado
 addEventListener('keydown', () => document.documentElement.classList.add('teclado'), true); addEventListener('pointerdown', () => document.documentElement.classList.remove('teclado'), true);
  addEventListener('popstate', segueRota);
@@ -328,7 +335,8 @@ function transita(t, velho, s0, s1) { // s0 e s1: rolagem antes e depois
   entra.sort((a, b) => a.n.y - b.n.y || a.n.x - b.n.x).forEach(({ e, n }, j) => { const at = (e.ob.matches('.titulo,.ficha,.aviso') ? 90 : 300) + j * 24; maior = Math.max(maior, at); anima(e.ob, [{ transform: `translateX(${px(lado(n))})` }, { transform: 'none' }], 520, { atraso: at, curva: FORA }); altura(e, [ALT, ALT, 7], 640, { atraso: at, em: [0, .66, 1] }); if (!e.extra) pinoSome(e, 700 + at, .01, .9); });
   t.ultima = ehObra(aberta) ? aberta : null; const vez = t.vez; t.relogios.push(setTimeout(() => { if (vez !== t.vez) return; some.forEach(o => { o.hidden = true; o.getAnimations({ subtree: true }).forEach(a => a.cancel()); }); assenta(t); limpa(t); }, T(maior + 860)));
 }
-function vai(s1, dono) { const s0 = scrollY, velhos = sites.map(t => t.g.C); for (const k in saindo) { clearTimeout(saindo[k]); saindo[k] = 0; } sites.forEach(t => { t.g = calcula(t); }); if (typeof s1 === 'function') s1 = s1((dono || sites[0]).g); sites.forEach(t => { t.base.style.height = t.g.H + 'px'; t.s.style.setProperty('--hb', t.g.H + 'px'); }); scrollTo({ top: s1, behavior: 'instant' }); s1 = scrollY; sites.forEach((t, i) => { t.s.classList.toggle('com-obra', !!aberta); transita(t, velhos[i], s0, s1); }); marcaFiltro(); leitura(); }
+const nomeia = () => { document.title = aberta ? `${COL[aberta]?.nome || obras[aberta].titulo} | stiuideo` : 'stiuideo'; };
+function vai(s1, dono) { nomeia(); const s0 = scrollY, velhos = sites.map(t => t.g.C); for (const k in saindo) { clearTimeout(saindo[k]); saindo[k] = 0; } sites.forEach(t => { t.g = calcula(t); }); if (typeof s1 === 'function') s1 = s1((dono || sites[0]).g); sites.forEach(t => { t.base.style.height = t.g.H + 'px'; t.s.style.setProperty('--hb', t.g.H + 'px'); }); scrollTo({ top: s1, behavior: 'instant' }); s1 = scrollY; sites.forEach((t, i) => { t.s.classList.toggle('com-obra', !!aberta); transita(t, velhos[i], s0, s1); }); marcaFiltro(); leitura(); }
 function abreCol_(k) { traz(COL[k].folhas); if (!aberta) voltaY = scrollY; aberta = k; perto = false; const t = sites[0]; vai(0); const bt = t.els['T-' + k]; setTimeout(() => { if (aberta === k && !bt.ob.hidden) bt.ob.querySelector('.bt').focus({ preventScroll: true }); }, espera(900)); }
 function fecha_() { if (!aberta) return; const k = aberta; aberta = null; perto = false; vai(voltaY); const o = sites[0].els[COL[k] ? PILHA.capas[k] : k]; setTimeout(() => { if (!aberta) o?.ob.focus({ preventScroll: true }); }, espera(900)); }
 /* ---------- os filtros ---------- */
@@ -396,7 +404,7 @@ function recolhe(t) {
 }
 addEventListener('scroll', () => sites.forEach(t => t.topo.classList.toggle('rolou', scrollY > 2)), { passive: true });
 addEventListener('pointerdown', e => sites.forEach(t => { if (t.exp && !t.topo.contains(e.target)) recolhe(t); }));
-function filtrar(id) { if (id === filtro && !aberta) return; filtro = id; if (aberta) try { history.replaceState({ prof: prof() }, '', location.pathname); } catch {} aberta = null; perto = false; vai(0); }
+function filtrar(id) { if (id === filtro && !aberta) return; filtro = id; if (aberta) try { history.replaceState({ prof: prof() }, '', RAIZ); } catch {} aberta = null; perto = false; vai(0); }
 const marcaFiltro = () => sites.forEach(montaFiltro);
 addEventListener('keydown', e => { if (/^Arrow(Left|Right)$/.test(e.key) && sites[0]?.monte) { e.preventDefault(); return vira(sites[0], e.key === 'ArrowRight' ? 1 : -1); } if (e.key !== 'Escape') return; const x = sites.filter(t => t.exp); if (x.length) x.forEach(recolhe); else if (perto) { perto = false; vai(0); } else if (aberta) fecha(); });
 function mede() { sites.forEach(t => { t.topo.style.minHeight = ''; }); const ht = Math.max(...sites.map(t => t.topo.offsetHeight)), mg = margem(), W = $('palco').clientWidth - 2 * mg; sites.forEach(t => { t.topo.style.minHeight = ht + 'px'; t.s.style.setProperty('--ht', ht + 'px'); t.W = W; }); }
@@ -416,13 +424,13 @@ function trocaTema() { setTimeout(marcaFiltro, 0); st.tema = st.tema === 'claro'
 
 const pega = u => fetch(u).then(r => { if (!r.ok) throw Error(`${u}: ${r.status}`); return r; });
 const LETRAS = ['400 25px "Cutive Mono"', '400 18px "Courier Prime"', '700 17px "Courier Prime"', '700 42px "Fraunces"'];
-pega('obras.json').then(r => r.json()).then(async lista => {
+pega(RAIZ + 'obras.json').then(r => r.json()).then(async lista => {
   recebe(lista); const letras = Promise.all(LETRAS.map(f => document.fonts.load(f))).catch(() => {});
-  await Promise.all(Object.values(obras).filter(o => o.tipo === 'texto').map(async o => { MD[o.id] = await pega('textos/' + encodeURIComponent(o.arquivo)).then(r => r.text()).catch(e => { console.error(e); return ''; }); }));
+  await Promise.all(Object.values(obras).filter(o => o.tipo === 'texto').map(async o => { MD[o.id] = await pega(RAIZ + 'textos/' + encodeURIComponent(o.arquivo)).then(r => r.text()).catch(e => { console.error(e); return ''; }); }));
   const tex = async tom => { TEX[tom] = await Promise.all([Texturas.madeira({ cor: CORES[tom].mesa, tipo: MAT.tipo, forca: MAT.forca, escala: MAT.escala, nos: MAT.nos, semente: MAT.semente }), Texturas.cortes({ q: MAT.cortes, semente: MAT.semente }), Texturas.mancha(MAT.gasto, MAT.semente), Texturas.falha(30, MAT.semente)]); };
-  sites.push(site('a')); await Promise.all([tex(st.tema), letras]); $('palco').append(...sites.map(t => t.s)); sites.forEach(t => veste(t, st.tema)); marcaFiltro(); mede(); reflete(); setTimeout(() => tex(st.tema === 'claro' ? 'escuro' : 'claro'), 900);
+  sites.push(site('a')); await Promise.all([tex(st.tema), letras]); $('palco').append(...sites.map(t => t.s)); chegada(); sites.forEach(t => veste(t, st.tema)); marcaFiltro(); mede(); reflete(); if (obras[aberta]) afina(aberta, 0); setTimeout(() => tex(st.tema === 'claro' ? 'escuro' : 'claro'), 900);
   window.MESA = { get aberta() { return aberta; }, get filtro() { return filtro; }, get tema() { return st.tema; }, get lenta() { return lenta; }, set lenta(v) { lenta = v; }, get g() { return sites[0].g; }, t: sites[0], obras, IMG, REDE: { ico, el, anima, T, px, acaso, calmo, FORA, DENTRO, MEIO }, abreObra, abreCol, fecha, inicio, trocaTema, marcaRota, chamada, COL, GR: () => GR, CEL, MODO, estreito, aoMudar: f => { avisa = f; }, regula(c) { const muda = Object.keys(c).some(k => CEL[k] !== c[k]); Object.assign(CEL, c); if (!muda) return; const t = sites[0], aberto = t.exp; if (t.nicho) guardaJa(t); if (aberta) reflete(); else vai(Math.min(scrollY, 1e6)); if (aberto) setTimeout(() => expande(t), T(700)); }, filtros: () => { const t = sites[0]; t.exp ? recolhe(t) : expande(t); } };
-  dispatchEvent(new Event('mesa-pronta')); if (location.hash.length > 1) segueRota();
+  dispatchEvent(new Event('mesa-pronta'));
   let w = $('palco').clientWidth; new ResizeObserver(() => { const n = $('palco').clientWidth; if (n !== w) { w = n; sites.forEach(t => veste(t, st.tema)); marcaFiltro(); mede(); reflete(); } }).observe($('palco'));
 }).catch(e => { $('palco').textContent = 'Não consegui carregar as obras. Recarregue a página.'; console.error(e); });
 }
