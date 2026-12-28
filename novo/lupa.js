@@ -10,7 +10,7 @@ window.LUPA = (() => {
   const assenta = ms => { const [nx, ny] = limite(); if (Math.abs(nx - x) + Math.abs(ny - y) > .5) anda(nx, ny, k, ms); };
   const amplia = (nk, px, py, ms) => { nk = Math.max(1, Math.min(MAX, nk)); const f = nk / k, nx = px - (px - x) * f, ny = py - (py - y) * f; if (ms) { const s = [x, y, k]; x = nx; y = ny; k = nk; const [a, b] = limite(); [x, y, k] = s; anda(a, b, nk, ms); } else { x = nx; y = ny; k = nk; pinta(); } };
   function mostra(n, lado) {
-    i = n; const id = ids[i], o = MESA.obras[id], W = innerWidth, H = innerHeight, m = 14, w = Math.min(W - 2 * m, (H - 170) * o.r); base = { w, h: w / o.r }; folha.style.width = base.w + 'px'; folha.style.height = base.h + 'px'; img.src = MESA.GR()[id] || MESA.IMG[id]; img.alt = o.titulo;
+    i = n; const id = ids[i], o = MESA.obras[id], W = innerWidth, H = innerHeight, m = 14, w = Math.min(W - 2 * m, (H - 170) * o.r); base = { w, h: w / o.r }; folha.style.width = base.w + 'px'; folha.style.height = base.h + 'px'; img.src = MESA.IMG[id]; img.alt = MESA.chamada(id); const g = new Image(), alvo = img; g.src = MESA.GR()[id]; g.decode().then(() => { if (alvo === img && ids[i] === id) img.src = g.src; }).catch(() => {});
     leg.textContent = ids.length > 1 ? `${i + 1} de ${ids.length}` : o.titulo; k = 1; [x, y] = [(W - base.w) / 2, (H - base.h) / 2]; pinta(); if (lado) R().anima(folha, [{ transform: `translate(${x + lado * W}px,${y}px)` }, { transform: folha.style.transform }], 300, { curva: R().FORA });
     if (ids.length > 1) { cx.querySelector('.ant').disabled = i === 0; cx.querySelector('.prox').disabled = i === ids.length - 1; }
   }

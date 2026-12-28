@@ -34,7 +34,8 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 
 ## Arquitetura das obras
 - Categorias: jogos, textos, artes, fotos, quadrinhos, ferramentas. Todas aceitam obra única ou conjunto.
-- Uma lista única de obras, na ordem da mesa. Só o título é obrigatório; ano, técnica, descrição, capa e "conversa com" são opcionais. **Campo vazio não aparece.**
+- Uma lista única de obras, na ordem da mesa. Só o título é obrigatório; ano, técnica, descrição, capa e "conversa com" são opcionais.
+- **Regra base: o que não está preenchido não aparece.** Vale para cada coisa em si (descrição, status, link, trailer, categoria sem obra nos filtros, fita sem endereço), nunca para a obra: ela continua na mesa.
 - Conjunto aparece como pilha com capa. Obra única abre pelo mesmo caminho da coleção. Quadrinhos em conjunto têm ordem de leitura.
 - Jogos: só os que estão em fase avançada. A página é a vitrine, como na Steam: capa, descrição, imagens, trailer, status e link para Itch ou Steam. Status e link podem existir juntos. Não se joga no site.
 - Diário de desenvolvimento, concept art e personagens são outras obras, ligadas por "conversa com".
@@ -46,7 +47,7 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 ## Receitas (decididas pelo autor)
 Os valores valem como estão em `novo/mesa.js`, `novo/fitas.js` e `novo/site.css`; aqui fica o resumo.
 
-- **Grade**: tamanho 94, folga 28, alinhada às linhas da mesa. Ordem em `PECAS`.
+- **Grade**: tamanho 94, folga 28, alinhada às linhas da mesa. Ordem em `obras.json`.
 - **Cores**, claro: mesa #dcb891, base #2f8265, linha #cfe6cf, papel #f6f2e8, tinta #1d2622, destaque #e4532d. Escuro: mesa #241a15, base #143b30, linha #6fae95, papel #1c2622, tinta #efe9dc, destaque #f0683f.
 - **Letras**: marca em Cutive Mono 400, maiúsculas, 25,5px. Menus em Courier Prime 700, 17px. Títulos em Fraunces 700. Leitura em Courier Prime 400, 18px, entrelinha 1,6.
 - **Matéria**: `MAT`. Obras com altura 7, espessura 5, quina cor de tinta, cantos levantados, giro 0,7; madeira maciça; cortes, desgaste e respingos de tinta. Sem contorno, fita ou marca de copo nas obras.
@@ -62,19 +63,20 @@ Os valores valem como estão em `novo/mesa.js`, `novo/fitas.js` e `novo/site.css
 
 ## Protótipo em `novo/`
 HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `python3 -m http.server -d novo`.
-- `mesa.js` (grade, filtros, coleções, obra aberta), `fitas.js`, `lupa.js`, `texturas.js`, `site.css`, `fontes.css`.
-- `obras.json` (dados), `textos.json` (cópia de `texts/posts/`), `imagens.json` e `grandes.json` (imagens reduzidas em base64, **provisórias**: a fatia 1 troca por arquivos).
-- Fichas de jogos, coleções e ordem ainda estão dentro de `mesa.js` (`FICHAS`, `COL`, `PECAS`): a fatia 1 leva tudo para a lista única.
-- As categorias música, vídeo e cerâmica em `CATS`/`TONS`/`TRACO` foram só teste de crescimento: tirar.
-- Originais de cada obra: `novo/origens.json`.
+- `mesa.js` (grade, filtros, coleções, obra aberta), `fitas.js`, `lupa.js`, `texturas.js`, `site.css`, `fontes.css` com os arquivos em `fontes/`.
+- `obras.json`: a lista única, uma obra por linha, na ordem da mesa. Coleção é um item com `obras` dentro.
+  - Todas: `id`, `tipo`, `titulo`, `tam` (colunas na mesa), `conversa` (ids), `original` (caminho no repositório). Opcionais: `ano`, `tecnica`, `descricao`, `status`, `link` (`texto`, `url`), `prints` (endereços de imagem), `lingua`.
+  - Com imagem: `proporcao` (largura ÷ altura) e `cor` (média, aparece enquanto a imagem carrega).
+  - Texto: `arquivo` (em `textos/`), `data`, `grifo`, `trecho_de` (palavras em que o trecho da mesa começa).
+  - Coleção: `capa` (id). Folha sem `titulo` se chama "Coleção, número".
+- Os `id` sorteiam a leve inclinação de cada folha e o monte das pilhas: mudar um `id` muda o arranjo aprovado.
+- Imagens em `obras/mesa/ID.webp` (lado maior 1100, qualidade 80) e `obras/grande/ID.webp` (2000, 84), em sRGB. A grande só carrega ao abrir a obra ou a lupa.
 
-## Conteúdo provisório, a trocar antes de ir ao ar
-- Brazilian RPG: descrição em Lorem ipsum. Duty Dreams: descrição de exemplo.
-- `OBRA.campos: 'exemplo'` inventa ano, técnica e descrição: no site real, desligar.
-- Status "em construção" do Palquinho, prints e trailers dos jogos e links do Itch: exemplos.
-- "Página de exemplo" (`quad1`) dos quadrinhos.
-- Alguns dos `fio` ("conversa com") foram sugeridos pelo Claude: o autor confirma.
-- Apoia.se: `https://apoia.se/` é provisório. A fita só vai ao ar com a campanha criada.
+## Conteúdo
+- O autor só vai atualizar o conteúdo no fim, com a Oficina das obras pronta. Até lá, não trocar nada; os cinco jogos ficam.
+- Os provisórios saíram (Lorem ipsum, descrição de exemplo, prints, trailers e links falsos, página de exemplo dos quadrinhos). Não inventar outros.
+- Alguns dos `conversa` foram sugeridos pelo Claude: o autor confirma.
+- Apoia.se: preencher `PAGINA_DE_APOIO` em `fitas.js` quando a campanha existir; vazio, a fita não aparece.
 
 ## Qualidade
 - Testar com Playwright em 1400, 390, 360 e 320 px, claro e escuro, movimento reduzido, sem erro no console e sem rolagem lateral.
