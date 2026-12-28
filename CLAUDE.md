@@ -25,7 +25,7 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 
 ## Fatias
 - [x] **0. Preparo**: `site-antigo`, este guia e o protótipo aprovado em `novo/`.
-- [ ] **1. Mesa**: obras reais a partir de uma lista única, com imagens leves em arquivos (sem base64); filtros; coleções; claro e escuro; no ar em `/novo`.
+- [x] **1. Mesa**: obras reais a partir de uma lista única, com imagens leves em arquivos (sem base64); filtros; coleções; claro e escuro; no ar em `/novo`.
 - [ ] **2. Obra aberta**: obra única, coleção, texto, vitrine de jogo e ferramenta, "conversa com", lupa. Um endereço próprio por obra, com imagem e título ao compartilhar (páginas estáticas geradas, pois `#obra` não serve para isso).
 - [ ] **3. Acabamento**: fitas, celular em aparelho de verdade, página 404, endereços antigos (`/games/`, `/texts/`, `/photos/`, `/illustrations/`, `/social/`) levando aos novos.
 - [ ] **4. Oficina das obras**: ferramenta só do autor, página local aberta no Chrome ou Edge, que lê e grava na pasta do site no PC dele (File System Access API): adicionar, editar, ordenar e tirar obras, reduzir imagens, escolher "conversa com", ver na mesa. Ele envia pelo GitHub Desktop.
