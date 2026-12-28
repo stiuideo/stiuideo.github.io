@@ -1,0 +1,83 @@
+# stiuideo.com: guia para o Claude
+
+Site de artista do stiuideo (Brasil): jogos, textos, artes, fotos, quadrinhos e ferramentas numa só mesa. Site estático no GitHub Pages, servido da `main`, com domínio próprio pelo arquivo `CNAME`. **Nunca apague nem mude o `CNAME`.**
+
+Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
+
+## Premissas do autor
+- Leve, intuitivo, fácil de navegar. Poucas palavras, foco nas obras.
+- Original e a cara dele. Não pode parecer site feito por IA: nada de fontes, paletas, espaçamentos, termos ou animações de praxe.
+- Fácil de manter: adicionar, editar e tirar obras sem programar.
+- Clima de bancada de trabalho que também é galeria: mesa de corte verde sobre madeira, obras alinhadas em *knolling*.
+
+## Como trabalhamos
+- O autor programa pouco e é leigo em Git: linguagem simples, em português, respostas curtas, trabalho grande em partes.
+- **Fatias pequenas**: plano curto → construir → testes automáticos → link para ele testar → correções → próxima fatia. Não emende fatias sem a aprovação dele.
+- Antes de cada fatia, diga se vale seguir no mesmo modelo ou trocar.
+- Decisão visual nova: ofereça opções para ele testar e escolher, com recomendação. O que está em "Receitas" já foi decidido: não mude sem ele pedir.
+- Peça permissão antes de mudança grande ou difícil de desfazer e **antes de qualquer envio à `main`**, que vai ao ar na hora.
+- Commits pequenos, em português.
+
+### Branches
+- `main`: o que está no ar.
+- `site-antigo`: cópia de segurança do site anterior. Não mexer.
+- `novo-site`: o trabalho. O site novo mora na pasta `novo/`. Para o autor testar em stiuideo.com/novo, leva-se só essa pasta para a `main`, com o ok dele. Ela tem `noindex` e nenhum link apontando para ela até a troca.
+
+## Fatias
+- [x] **0. Preparo**: `site-antigo`, este guia e o protótipo aprovado em `novo/`.
+- [ ] **1. Mesa**: obras reais a partir de uma lista única, com imagens leves em arquivos (sem base64); filtros; coleções; claro e escuro; no ar em `/novo`.
+- [ ] **2. Obra aberta**: obra única, coleção, texto, vitrine de jogo e ferramenta, "conversa com", lupa. Um endereço próprio por obra, com imagem e título ao compartilhar (páginas estáticas geradas, pois `#obra` não serve para isso).
+- [ ] **3. Acabamento**: fitas, celular em aparelho de verdade, página 404, endereços antigos (`/games/`, `/texts/`, `/photos/`, `/illustrations/`, `/social/`) levando aos novos.
+- [ ] **4. Oficina das obras**: ferramenta só do autor, página local aberta no Chrome ou Edge, que lê e grava na pasta do site no PC dele (File System Access API): adicionar, editar, ordenar e tirar obras, reduzir imagens, escolher "conversa com", ver na mesa. Ele envia pelo GitHub Desktop.
+- [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo.
+- Depois: "Sobre Mim" (fotos, textos e um grafo navegável de referências; a porta é a máquina de escrever Hermes Baby laranja avermelhada) e o grafo das obras ligadas por "conversa com".
+
+## Arquitetura das obras
+- Categorias: jogos, textos, artes, fotos, quadrinhos, ferramentas. Todas aceitam obra única ou conjunto.
+- Uma lista única de obras, na ordem da mesa. Só o título é obrigatório; ano, técnica, descrição, capa e "conversa com" são opcionais. **Campo vazio não aparece.**
+- Conjunto aparece como pilha com capa. Obra única abre pelo mesmo caminho da coleção. Quadrinhos em conjunto têm ordem de leitura.
+- Jogos: só os que estão em fase avançada. A página é a vitrine, como na Steam: capa, descrição, imagens, trailer, status e link para Itch ou Steam. Status e link podem existir juntos. Não se joga no site.
+- Diário de desenvolvimento, concept art e personagens são outras obras, ligadas por "conversa com".
+- Ferramentas: mesmo molde dos jogos, com link para baixar. A primeira é o Palquinho (https://github.com/stiuideo/palquinho).
+- "Conversa com" abre na própria mesa. Nova guia só para link externo.
+- Voltar do navegador: fecha a lupa, depois a obra, e volta ao mesmo ponto da mesa.
+- Clicar em "stiuideo" leva à home de qualquer lugar: fecha tudo, filtro em "todos", topo da página.
+
+## Receitas (decididas pelo autor)
+Os valores valem como estão em `novo/mesa.js`, `novo/fitas.js` e `novo/site.css`; aqui fica o resumo.
+
+- **Grade**: tamanho 94, folga 28, alinhada às linhas da mesa. Ordem em `PECAS`.
+- **Cores**, claro: mesa #dcb891, base #2f8265, linha #cfe6cf, papel #f6f2e8, tinta #1d2622, destaque #e4532d. Escuro: mesa #241a15, base #143b30, linha #6fae95, papel #1c2622, tinta #efe9dc, destaque #f0683f.
+- **Letras**: marca em Cutive Mono 400, maiúsculas, 25,5px. Menus em Courier Prime 700, 17px. Títulos em Fraunces 700. Leitura em Courier Prime 400, 18px, entrelinha 1,6.
+- **Matéria**: `MAT`. Obras com altura 7, espessura 5, quina cor de tinta, cantos levantados, giro 0,7; madeira maciça; cortes, desgaste e respingos de tinta. Sem contorno, fita ou marca de copo nas obras.
+- **Categoria**: alfinete no canto superior direito. Jogos #4b7bec, textos #e4532d, artes #efb92f, fotos #d6336c no claro e #f0a3b5 no escuro, quadrinhos #9b5de5, ferramentas #cfd4d6.
+- **Movimento "A mão"**: a folha é erguida, arrastada e pousada; ritmo, força e fila 100. Nada que balance ou trema: deu tontura no autor. Respeitar `prefers-reduced-motion`.
+- **Pilha**: `PILHA`. Solta, 2 folhas, imagens atrás, sem contagem, espia ao passar o mouse, abre limpando a mesa, com cartão.
+- **Filtros**: `FILTRO`. Fechado: só a pilha com a categoria atual, sem "todos" ao lado, sem "+6", sem contagem. Ao passar o mouse, a mesa de corte desce e as etiquetas se espalham sobre a madeira, próximas entre si mesmo em tela larga. Fica aberto até o mouse sair. Círculo a lápis na cor da categoria, fraquinho ao passar o mouse.
+- **Obra aberta**: `OBRA`. Obra à direita, tamanho 105, informações em cartão, "conversa com" ao lado e bem perto das obras ligadas, prints em grade, status em carimbo, frase grifada.
+- **Texto "Folha larga"**: `TEXTO`. Até 76 letras por linha, letra 18, entrelinha 160%, título 42, "conversa com" no fim.
+- **Fitas** (redes): três fitas crepe na beirada direita, embaixo, sempre visíveis, só ícone até passar o mouse. Instagram https://www.instagram.com/stiuideo.art/ , YouTube https://www.youtube.com/@stiuideo.content , Apoia.se com coração: "Apoie meu trabalho" / "sua doação mantém um artista independente criando".
+- **Celular**: `CEL`. Grade em ritmo misto (textos e obras deitadas ocupam a linha, as de pé vão em par), uma fita só que solta as três, filtros abertos em duas linhas. Lupa com pinça, toque duplo e arrastar.
+- **Respiro no topo**: 18px em cima, 14px embaixo.
+
+## Protótipo em `novo/`
+HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `python3 -m http.server -d novo`.
+- `mesa.js` (grade, filtros, coleções, obra aberta), `fitas.js`, `lupa.js`, `texturas.js`, `site.css`, `fontes.css`.
+- `obras.json` (dados), `textos.json` (cópia de `texts/posts/`), `imagens.json` e `grandes.json` (imagens reduzidas em base64, **provisórias**: a fatia 1 troca por arquivos).
+- Fichas de jogos, coleções e ordem ainda estão dentro de `mesa.js` (`FICHAS`, `COL`, `PECAS`): a fatia 1 leva tudo para a lista única.
+- As categorias música, vídeo e cerâmica em `CATS`/`TONS`/`TRACO` foram só teste de crescimento: tirar.
+- Originais de cada obra: `novo/origens.json`.
+
+## Conteúdo provisório, a trocar antes de ir ao ar
+- Brazilian RPG: descrição em Lorem ipsum. Duty Dreams: descrição de exemplo.
+- `OBRA.campos: 'exemplo'` inventa ano, técnica e descrição: no site real, desligar.
+- Status "em construção" do Palquinho, prints e trailers dos jogos e links do Itch: exemplos.
+- "Página de exemplo" (`quad1`) dos quadrinhos.
+- Alguns dos `fio` ("conversa com") foram sugeridos pelo Claude: o autor confirma.
+- Apoia.se: `https://apoia.se/` é provisório. A fita só vai ao ar com a campanha criada.
+
+## Qualidade
+- Testar com Playwright em 1400, 390, 360 e 320 px, claro e escuro, movimento reduzido, sem erro no console e sem rolagem lateral.
+- Teclado funciona em tudo; alvos de toque com pelo menos 44px.
+- Imagens leves (WebP) e carregadas conforme aparecem. O site antigo pesa 25 MB.
+- Sem framework e sem dependência nova sem motivo forte.
