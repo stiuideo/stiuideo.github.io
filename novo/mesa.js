@@ -110,7 +110,23 @@ const folga = (z, n, w, h) => { const a = z.quanto / 100; if (z.forma === 'escad
 // no celular a mesa tem 6 colunas: meia folha (3) ou folha inteira (6)
 const largFone = p => CEL.grade === 'uma' || p.k ? 6 : CEL.grade === 'mista' ? (p.tx || p.r >= 1.1 || p.id.startsWith('T-') ? 6 : 3) : p.tam < 4 ? 3 : 6;
 const rFone = (p, s) => s < 6 || CEL.grade === 'duas' ? p.r : p.tx ? 1.42 : p.id && p.id.startsWith('T-') ? 1.95 : p.r;
+/* ---------- página 404: a folha que não existe ---------- */
+// perdida: a página 404.html liga isto; qualquer saída (filtro, marca, teclas) devolve a mesa e o endereço dela
+let perdida = 'perdida' in document.documentElement.dataset;
+const DADO = 'M4 4h16v16H4zM8.5 8.5v.1M15.5 8.5v.1M12 12v.1M8.5 15.5v.1M15.5 15.5v.1';
+function acha() { if (!perdida) return; perdida = false; try { history.replaceState(null, '', RAIZ); } catch {} }
+function aoAcaso() { const L = PECAS.map(p => p.replace('@', '')), k = L[Math.floor(Math.random() * L.length)]; acha(); COL[k] ? abreCol(k) : abreObra(k); }
+function arranjaPerdida(t) {
+  const W = t.W, fone = W < 620, n = fone ? 6 : Math.max(6, Math.round(W / 94)), m = W / (n * 4 + 3), col = m * 4, s = Math.min(6, n), w = s * col - m, e = peca(t, 'X-marca', 'perdida', 'aviso marca');
+  if (!e.dentro.firstChild) { // o canto rasgado, o alfinete e o recado escrito na mesa
+    e.dentro.innerHTML = `<svg class="resto" viewBox="0 0 120 96" aria-hidden="true"><path class="rs" d="M14 8H112V84L101 71 95 74 83 57 74 60 66 44 52 41 45 27 31 26 24 15Z"/><path class="rp" d="M8 2H106V78L95 65 89 68 77 51 68 54 60 38 46 35 39 21 25 20 18 9Z"/></svg><span class="pino404">${PINO}</span>`;
+    const b = el('div', 'escrito'), k = el('p', 'teclas'), v = tecla('ver a mesa', VOLTA, () => { acha(); vai(0); }); v.classList.add('forte'); k.append(v, tecla('uma ao acaso', DADO, aoAcaso)); b.append(el('h1', '', 'Só ficou o alfinete.'), el('p', '', 'A folha que você procura não está nesta mesa.'), k); e.dentro.append(b);
+  }
+  const h = Math.max(w * .72, alturaDe(e, w, e.dentro.lastChild) + (fone ? w * .4 : 195)), C = { 'X-marca': { x: Math.floor((n - s) / 2) * col + 2 * m, y: 3 * m, w, h, r: 0, d: 0, giro: -.6 } };
+  return { ...regua(Math.max(h + 5 * m, innerHeight - 88 - 5 * m), n, m), C, m, faixa: 0 };
+}
 function calcula(t) {
+  if (perdida && !aberta) return arranjaPerdida(t);
   if (ehObra(aberta)) return arranja(t, aberta);
   const z = PILHA, W = t.W, fone = W < 620, n = fone ? 6 : Math.max(6, Math.round(W / 94)), m = W / (n * 4 + 3), col = m * 4, alto = Array(n).fill(0), ate = v => Math.ceil(v / m - .02) * m, C = {};
   let itens = [];
@@ -313,16 +329,19 @@ function abreObra_(id) {
 }
 // mudou a receita: se há obra aberta, as folhas andam até o arranjo novo
 /* ---------- cada obra tem endereço próprio, e o voltar do aparelho fecha o que está aberto ---------- */
-const enderecoDe = id => RAIZ + (ONDE[id] ? ONDE[id] + '/' : ''), noEndereco = () => ENDERECO[decodeURIComponent(location.pathname.slice(new URL(RAIZ).pathname.length)).split('/')[0]];
+const enderecoDe = id => RAIZ + (ONDE[id] ? ONDE[id] + '/' : ''), noEndereco = () => ENDERECO[(p => { try { return decodeURIComponent(p); } catch { return p; } })(location.pathname.slice(new URL(RAIZ).pathname.length)).split('/')[0].toLowerCase()];
 const prof = () => history.state?.prof || 0, marcaRota = (id, extra) => { const e = { prof: prof() + 1, id, ...extra }; try { history.pushState(e, '', enderecoDe(id)); } catch { try { history.pushState(e, ''); } catch {} } };
 function abreObra(id) { if (id === aberta) return; marcaRota(id); abreObra_(id); }
 function abreCol(k) { if (k === aberta) return; marcaRota(k); abreCol_(k); }
 function fecha() { if (!aberta) return; const n = prof(); if (!n) { try { history.replaceState(null, '', RAIZ); } catch {} return fecha_(); } history.go(-n); setTimeout(() => { if (aberta) fecha_(); }, 350); }
 // home: fecha o que estiver aberto, mostra todas as obras e volta ao topo
-function inicio() { window.LUPA?.guarda(); sites.forEach(recolhe); if (aberta) { filtro = 'todos'; voltaY = 0; return fecha(); } if (filtro !== 'todos') return filtrar('todos'); scrollTo({ top: 0, behavior: calmo.matches ? 'instant' : 'smooth' }); }
+function inicio() { window.LUPA?.guarda(); sites.forEach(recolhe); if (aberta) { filtro = 'todos'; voltaY = 0; return fecha(); } if (filtro !== 'todos' || perdida) return filtrar('todos'); scrollTo({ top: 0, behavior: calmo.matches ? 'instant' : 'smooth' }); }
 function segueRota() { const id = history.state?.id || noEndereco(); if (window.LUPA?.aberta && !history.state?.lupa) { LUPA.guarda(); if (id === aberta) return; } if (obras[id] || COL[id]) { if (id !== aberta) COL[id] ? abreCol_(id) : DONO[id] ? abreCol_(DONO[id]) : abreObra_(id); } else if (aberta) fecha_(); }
 // quem chega pelo link de uma obra já a encontra aberta; a mesa fica por baixo, para o voltar
-function chegada() { const id = history.state?.id || noEndereco(); if (!COL[id] && !obras[id]) return; aberta = DONO[id] || id; sites[0].ultima = ehObra(aberta) ? aberta : null; nomeia(); if (!history.state?.prof) try { history.replaceState(null, '', RAIZ); history.pushState({ prof: 1, id: aberta }, '', enderecoDe(aberta)); } catch {} }
+function chegada() {
+  // #jogos, #fotos...: a mesa já filtrada, para onde levam os endereços do site antigo
+  const c = CATS.find(c => '#' + c[1] === location.hash); if (c && quantasObras(c[0])) { filtro = c[0]; try { history.replaceState(history.state, '', RAIZ); } catch {} }
+  const id = history.state?.id || noEndereco(); if (!COL[id] && !obras[id]) return nomeia(); perdida = false; aberta = DONO[id] || id; sites[0].ultima = ehObra(aberta) ? aberta : null; nomeia(); if (!history.state?.prof) try { history.replaceState(null, '', RAIZ); history.pushState({ prof: 1, id: aberta }, '', enderecoDe(aberta)); } catch {} }
 try { history.scrollRestoration = 'manual'; } catch {} // o anel de foco só aparece para quem navega pelo teclado
 addEventListener('keydown', () => document.documentElement.classList.add('teclado'), true); addEventListener('pointerdown', () => document.documentElement.classList.remove('teclado'), true);
  addEventListener('popstate', segueRota);
@@ -357,7 +376,7 @@ function transita(t, velho, s0, s1) { // s0 e s1: rolagem antes e depois
   entra.sort((a, b) => a.n.y - b.n.y || a.n.x - b.n.x).forEach(({ e, n }, j) => { const at = (e.ob.matches('.titulo,.ficha,.aviso') ? 90 : 300) + j * 24; maior = Math.max(maior, at); anima(e.ob, [{ transform: `translateX(${px(lado(n))})` }, { transform: 'none' }], 520, { atraso: at, curva: FORA }); altura(e, [ALT, ALT, 7], 640, { atraso: at, em: [0, .66, 1] }); if (!e.extra) pinoSome(e, 700 + at, .01, .9); });
   t.ultima = ehObra(aberta) ? aberta : null; const vez = t.vez; t.relogios.push(setTimeout(() => { if (vez !== t.vez) return; some.forEach(o => { o.hidden = true; o.getAnimations({ subtree: true }).forEach(a => a.cancel()); }); assenta(t); limpa(t); }, T(maior + 860)));
 }
-const nomeia = () => { document.title = aberta ? `${COL[aberta]?.nome || obras[aberta].titulo} | stiuideo` : 'stiuideo'; };
+const nomeia = () => { document.title = aberta ? `${COL[aberta]?.nome || obras[aberta].titulo} | stiuideo` : perdida ? 'Só ficou o alfinete | stiuideo' : 'stiuideo'; };
 function vai(s1, dono) { nomeia(); sites.forEach(calaTrailer); const s0 = scrollY, velhos = sites.map(t => t.g.C); for (const k in saindo) { clearTimeout(saindo[k]); saindo[k] = 0; } sites.forEach(t => { t.g = calcula(t); }); if (typeof s1 === 'function') s1 = s1((dono || sites[0]).g); sites.forEach(t => { t.base.style.height = t.g.H + 'px'; t.s.style.setProperty('--hb', t.g.H + 'px'); }); scrollTo({ top: s1, behavior: 'instant' }); s1 = scrollY; sites.forEach((t, i) => { t.s.classList.toggle('com-obra', !!aberta); transita(t, velhos[i], s0, s1); }); marcaFiltro(); leitura(); }
 function abreCol_(k) { traz(COL[k].folhas); if (!aberta) voltaY = scrollY; aberta = k; perto = false; const t = sites[0]; vai(0); const bt = t.els['T-' + k]; setTimeout(() => { if (aberta === k && !bt.ob.hidden) bt.ob.querySelector('.bt').focus({ preventScroll: true }); }, espera(900)); }
 function fecha_() { if (!aberta) return; const k = aberta; aberta = null; perto = false; vai(voltaY); const o = sites[0].els[COL[k] ? PILHA.capas[k] : k]; setTimeout(() => { if (!aberta) o?.ob.focus({ preventScroll: true }); }, espera(900)); }
@@ -426,13 +445,13 @@ function recolhe(t) {
 }
 addEventListener('scroll', () => sites.forEach(t => t.topo.classList.toggle('rolou', scrollY > 2)), { passive: true });
 addEventListener('pointerdown', e => sites.forEach(t => { if (t.exp && !t.topo.contains(e.target)) recolhe(t); }));
-function filtrar(id) { if (id === filtro && !aberta) return; filtro = id; if (aberta) try { history.replaceState({ prof: prof() }, '', RAIZ); } catch {} aberta = null; perto = false; vai(0); }
+function filtrar(id) { if (id === filtro && !aberta && !perdida) return; acha(); filtro = id; if (aberta) try { history.replaceState({ prof: prof() }, '', RAIZ); } catch {} aberta = null; perto = false; vai(0); }
 const marcaFiltro = () => sites.forEach(montaFiltro);
 addEventListener('keydown', e => { if (/^Arrow(Left|Right)$/.test(e.key) && sites[0]?.monte) { e.preventDefault(); return vira(sites[0], e.key === 'ArrowRight' ? 1 : -1); } if (e.key !== 'Escape') return; const x = sites.filter(t => t.exp); if (x.length) x.forEach(recolhe); else if (perto) { perto = false; vai(0); } else if (aberta) fecha(); });
 function mede() { sites.forEach(t => { t.topo.style.minHeight = ''; }); const ht = Math.max(...sites.map(t => t.topo.offsetHeight)), mg = margem(), W = $('palco').clientWidth - 2 * mg; sites.forEach(t => { t.topo.style.minHeight = ht + 'px'; t.s.style.setProperty('--ht', ht + 'px'); t.W = W; }); }
 const TINTA = {};
 function reflete() { // muda a regulagem: rearruma sem animar
-  sites.forEach(t => { para(t); t.g = calcula(t); assenta(t); const a = aberta, f = filtro; aberta = null; filtro = 'todos'; const cheio = calcula(t); aberta = a; filtro = f; if (a) t.g = calcula(t); TINTA[t.lado] = { claro: respingos(cheio, t.W, margem(), false), escuro: respingos(cheio, t.W, margem(), true) }; t.tintas.innerHTML = t.chao.innerHTML = TINTA[t.lado][st.tema]; }); marcaFiltro(); sites.forEach(refaz); leitura();
+  sites.forEach(t => { para(t); t.g = calcula(t); assenta(t); const a = aberta, f = filtro, q = perdida; aberta = null; perdida = false; filtro = 'todos'; const cheio = calcula(t); aberta = a; filtro = f; perdida = q; if (a || q) t.g = calcula(t); TINTA[t.lado] = { claro: respingos(cheio, t.W, margem(), false), escuro: respingos(cheio, t.W, margem(), true) }; t.tintas.innerHTML = t.chao.innerHTML = TINTA[t.lado][st.tema]; }); marcaFiltro(); sites.forEach(refaz); leitura();
 }
 const vesteClasse = t => { const z = PILHA; t.s.style.setProperty('--leve', Math.min(1, fq(t).leve / 100 * (st.tema === 'escuro' ? 1.7 : 1))); const q = zq(); const x = tq(); for (const [k, v] of [['ch', x.coluna], ['corpo', x.corpo + 'px'], ['entre', x.entre / 100], ['titulo', x.titulo + 'px']]) t.s.style.setProperty('--' + k, v); t.s.className = `site ${aberta ? 'com-obra' : ''} fi-${q.ficha} su-${q.status} ${st.tema} f-lapis b-tecla s-alfinete n-papel pe-t pe-d c-${z.conta} atras-${z.atras}`; };
 const TEX = {};
@@ -444,7 +463,9 @@ function veste(t, tom) {
 }
 function trocaTema() { setTimeout(marcaFiltro, 0); st.tema = st.tema === 'claro' ? 'escuro' : 'claro'; salva(); for (const t of sites) { if (calmo.matches) { veste(t, st.tema); avisa(); continue; } t.veu.getAnimations().forEach(x => x.cancel()); anima(t.veu, [{ opacity: 0 }, { opacity: .93 }], 110, { fill: 'forwards' }); setTimeout(() => { veste(t, st.tema); avisa(); t.veu.getAnimations().forEach(x => x.cancel()); anima(t.veu, [{ opacity: .93 }, { opacity: 0 }], 280); }, T(110)); } }
 
-const pega = u => fetch(u).then(r => { if (!r.ok) throw Error(`${u}: ${r.status}`); return r; });
+// V: marca de versão posta pelo gera.mjs, para o navegador não misturar arquivo velho com novo
+const V = document.documentElement.dataset.v ? '?v=' + document.documentElement.dataset.v : '';
+const pega = u => fetch(u + V).then(r => { if (!r.ok) throw Error(`${u}: ${r.status}`); return r; });
 const LETRAS = ['400 25px "Cutive Mono"', '400 18px "Courier Prime"', '700 17px "Courier Prime"', '700 42px "Fraunces"'];
 pega(RAIZ + 'obras.json').then(r => r.json()).then(async lista => {
   recebe(lista); const letras = Promise.all(LETRAS.map(f => document.fonts.load(f))).catch(() => {});
