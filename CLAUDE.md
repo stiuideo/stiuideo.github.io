@@ -28,7 +28,10 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 - [x] **2a. Endereços**: um endereço próprio por obra e por coleção, com título, descrição e imagem ao compartilhar.
 - [x] **2b. Obra aberta**: revisão de obra única, coleção (com descrição), texto, vitrine de jogo e ferramenta (trailer, prints), "conversa com" e lupa.
 - [x] **3. Acabamento**: página 404, desvios dos endereços antigos (prontos, entram na troca), marca de versão nos arquivos, revisão das fitas e do celular.
-- [ ] **4. Oficina das obras**: ferramenta só do autor, página local aberta no Chrome ou Edge, que lê e grava na pasta do site no PC dele (File System Access API): adicionar, editar, ordenar e tirar obras, reduzir imagens, escolher "conversa com", ver na mesa. Ele envia pelo GitHub Desktop.
+- [x] **4a. Oficina: abrir e editar**: abre a pasta no Chrome, edita campos, textos, ordem, tamanho, capa e "conversa com", e guarda.
+- [ ] **4b. Adicionar**: obras novas, trocar imagem ou capa, prints, obra única que vira coleção (e volta), coleções de textos ("mais textos": cada texto com título, data e grifo próprios).
+- [ ] **4c. Tirar**: tirar da mesa, lixeira que dura entre uma sessão e outra, apagar a página e as imagens de quem saiu.
+- [ ] **4d. Fechar o pacote**: gerar as imagens de compartilhamento na própria Oficina (`cartao.js`).
 - [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo. Rodar `gera.mjs` com `--antigos`, tirar o `noindex` (menos da 404) e deixar `/social/` sumir.
 - Depois: "Sobre Mim" (fotos, textos e um grafo navegável de referências; a porta é a máquina de escrever Hermes Baby laranja avermelhada) e o grafo das obras ligadas por "conversa com".
 
@@ -66,11 +69,12 @@ Os valores valem como estão em `novo/mesa.js`, `novo/fitas.js` e `novo/site.css
 HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `python3 -m http.server -d novo`.
 - `mesa.js` (grade, filtros, coleções, obra aberta), `fitas.js`, `lupa.js`, `texturas.js`, `site.css`, `fontes.css` com os arquivos em `fontes/`.
 - `obras.json`: a lista única, uma obra por linha, na ordem da mesa. Coleção é um item com `obras` dentro.
-  - Todas: `id`, `endereco`, `tipo`, `titulo`, `tam` (colunas na mesa), `conversa` (ids), `original` (caminho no repositório). Opcionais: `ano`, `tecnica`, `descricao`, `status`, `link` (`texto`, `url`), `lingua`.
+  - Todas: `id`, `endereco`, `tipo`, `titulo`, `tam` (colunas na mesa), `conversa` (ids), `original` (caminho no repositório). Opcionais: `data`, `tecnica`, `descricao`, `status`, `link` (`texto`, `url`), `lingua`.
   - Vitrine (jogo ou ferramenta): `trailer` (endereço do YouTube ou de um arquivo de vídeo; só carrega no clique), `trailer_capa` (sem ela, usa a capa da obra) e `prints`, cada um com `id`, `proporcao`, `cor` e `titulo` opcional, com imagens em `obras/mesa` e `obras/grande` como as outras. Convenção do id: `ID-1`, `ID-2`.
   - Com imagem: `proporcao` (largura ÷ altura) e `cor` (média, aparece enquanto a imagem carrega).
-  - Texto: `arquivo` (em `textos/`), `data`, `grifo`, `trecho_de` (palavras em que o trecho da mesa começa).
-  - Coleção: `capa` (id); também aceita `ano`, `tecnica`, `descricao`, `lingua` e `conversa`. O "conversa com" dela junta o que as folhas citam fora dela (até três).
+  - `data`, em qualquer obra: `1998-12-22`, `1998-12` ou `1998`. O site mostra `22 dez 1998`, `dez 1998` ou `1998`; na Oficina, digita-se `22/12/1998`, `12/1998` ou `1998`.
+  - Texto: `arquivo` (em `textos/`), `grifo`, `trecho_de` (palavras em que o trecho da mesa começa).
+  - Coleção: `capa` (id); também aceita `data`, `tecnica`, `descricao`, `lingua` e `conversa`. O "conversa com" dela junta o que as folhas citam fora dela (até três).
   - Quadrinho em conjunto: a ordem de `obras` é a ordem de leitura; o cartão ganha a tecla "ler".
   - Folha sem `titulo` se chama "Coleção, número".
 - Os `id` sorteiam a leve inclinação de cada folha e o monte das pilhas: mudar um `id` muda o arranjo aprovado.
@@ -80,12 +84,19 @@ HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `py
 - `stiuideo.com/endereco/`, sem a categoria. O campo `endereco` nasce do título e **não muda depois**, para não quebrar links. Folha de coleção não tem endereço próprio.
 - Cada endereço é uma pasta com um `index.html` gerado: cópia de `novo/index.html` com `<base href="../">` e a cabeça própria. **Não editar à mão.**
 - Mexeu em `obras.json`, nos textos ou em `novo/index.html`: rodar `node oficina/gera.mjs` da raiz (`--paginas` pula as imagens). Ele recusa endereço repetido ou com nome de pasta do site.
-- `oficina/` não vai para o ar: `paginas.js` (páginas) e `cartao.js` (imagem: obra inteira sobre a mesa de corte, escolha do autor) são para a Oficina da fatia 4 reaproveitar.
+- `oficina/` não precisa ir para o ar. `cartao.js` desenha a imagem dos links: obra inteira sobre a mesa de corte, escolha do autor.
 - Na troca (fatia 5), mudar `PASTA` e `SITE` em `oficina/gera.mjs` e os endereços da cabeça de `index.html`, e gerar de novo.
 - `404.html` também é gerado, com caminho absoluto: o GitHub Pages só o usa quando está na raiz, então até a troca ele é visto em `/novo/404.html`.
 - `/#jogos`, `/#fotos` etc. abrem a mesa filtrada. Endereços antigos: `/games/`, `/texts/`, `/photos/` e `/illustrations/` levam a esses filtros (`ANTIGOS` em `paginas.js`). `/social/` não tem desvio, por decisão do autor.
 - **Marca de versão**: o `gera.mjs` põe `?v=...` nos arquivos e `data-v` nos dados, para o navegador não misturar versão velha com nova. Mexeu em qualquer `.js`, `.css`, texto ou `obras.json`: rodar o gerador antes do commit. As imagens não têm marca: ao trocar a imagem de uma obra mantendo o `id`, a antiga pode durar 10 minutos.
 - No `mesa.js`, caminhos usam `RAIZ`, porque o endereço da página muda quando uma obra abre.
+
+## Oficina das obras (`oficina/`)
+- O autor abre `oficina/index.html` com dois cliques, no Chrome (o navegador dele do dia a dia, o Zen, não grava em pastas). Endereço `file://`: nada de `import`, `fetch` ou módulos; só scripts comuns.
+- `pasta.js` abre, lê e guarda; `ponte.js` monta o site da pasta num quadro (`srcdoc`) e liga cliques e arrastos; `oficina.js` é a ficha, o desfazer e o guardar; `paginas.js` é o mesmo gerador usado por `gera.mjs`.
+- `PRONTO`, no alto de `oficina.js`, esconde o que ainda não grava de verdade. O esboço aprovado já tem essas telas prontas no mesmo arquivo.
+- `mesa.js` só muda de comportamento se existir `window.OFICINA_DADOS`; o que a Oficina usa por dentro sai por `entra`.
+- Guardar: recusa se os arquivos mudaram por fora, faz cópia em `oficina/copias/` (fora do Git, as 40 últimas), grava textos, lista e páginas. Arquivos do Windows podem vir com CRLF: comparar sempre com `\n`.
 
 ## Conteúdo
 - O autor só vai atualizar o conteúdo no fim, com a Oficina das obras pronta. Até lá, não trocar nada; os cinco jogos ficam.

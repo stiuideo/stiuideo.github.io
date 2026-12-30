@@ -2,18 +2,15 @@
 // Precisa do Playwright com o Chrome só para desenhar as imagens; `--paginas` refaz apenas as páginas.
 import { readFileSync as le, writeFileSync as grava, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http'; import { createRequire } from 'node:module';
-import { createHash } from 'node:crypto';
-import { pagina, perdida, leva, versiona, apelido, RESERVADOS, ANTIGOS } from './paginas.js';
-const PASTA = 'novo/', SITE = 'https://stiuideo.com/novo/', lista = JSON.parse(le(PASTA + 'obras.json', 'utf8'));
-const marca = (...A) => { const h = createHash('sha1'); A.forEach(a => h.update(le(PASTA + a))); return h.digest('hex').slice(0, 8); };
-const molde = versiona(le(PASTA + 'index.html', 'utf8'), Object.fromEntries(['site.css', 'fontes.css', 'mesa.js', 'lupa.js', 'fitas.js', 'texturas.js'].map(f => [f, marca(f)])), marca('obras.json', ...readdirSync(PASTA + 'textos').sort().map(f => 'textos/' + f)));
-grava(PASTA + 'index.html', molde); grava(PASTA + '404.html', perdida(molde, SITE));
-const vistos = new Set(); for (const o of lista) { if (!o.endereco) throw Error(`${o.id}: falta endereco (sugestão: ${apelido(o.titulo)})`); if (o.endereco !== apelido(o.endereco) || RESERVADOS.includes(o.endereco) || vistos.has(o.endereco)) throw Error(`${o.id}: endereço inválido ou repetido, ${o.endereco}`); vistos.add(o.endereco); }
-const comeco = o => { const x = le(PASTA + 'textos/' + o.arquivo, 'utf8').replace(/<!--[\s\S]*?-->/g, '').split('\n').map(l => l.trim()).filter(l => l && !/^(#|-{3,}|\*{3,})/.test(l)).map(l => l.replace(/^(?:[-*]|\d+\.)\s+/, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*+/g, '')).join(' '); return x.slice(Math.max(0, o.trecho_de ? x.indexOf(o.trecho_de) : 0)); };
-const fichas = lista.map(o => ({ ...o, trecho: o.tipo === 'texto' && !o.obras ? comeco(o) : '' })).map(o => ({ ...o, descricao: o.descricao || o.trecho }));
+import './paginas.js';
+const { leva, monta, fichas: emFichas, CODIGO, RESERVADOS, ANTIGOS } = globalThis.Paginas;
+const PASTA = 'novo/', SITE = 'https://stiuideo.com/novo/', lista = JSON.parse(le(PASTA + 'obras.json', 'utf8')), texto = f => le(PASTA + f, 'utf8').replace(/\r\n/g, '\n');
+const textos = Object.fromEntries(readdirSync(PASTA + 'textos').map(f => [f, texto('textos/' + f)])), fichas = emFichas(lista, textos), vistos = new Set(lista.map(o => o.endereco));
+const paginas = await monta({ lista, molde: texto('index.html'), codigo: Object.fromEntries(CODIGO.map(f => [f, texto(f)])), textos, site: SITE });
 // obra que saiu da lista leva a página junto
 for (const d of readdirSync(PASTA, { withFileTypes: true })) if (d.isDirectory() && !RESERVADOS.includes(d.name) && !vistos.has(d.name) && readdirSync(PASTA + d.name).join() === 'index.html') rmSync(PASTA + d.name, { recursive: true });
-for (const o of fichas) { mkdirSync(PASTA + o.endereco, { recursive: true }); grava(`${PASTA}${o.endereco}/index.html`, pagina(molde, SITE, o)); }
+for (const o of fichas) mkdirSync(PASTA + o.endereco, { recursive: true });
+for (const f in paginas) grava(PASTA + f, paginas[f]);
 // os desvios do site antigo só vão para a raiz na troca (fatia 5); até lá, ficam guardados aqui
 if (process.argv.includes('--antigos')) for (const [d, cat] of Object.entries(ANTIGOS)) { mkdirSync(d, { recursive: true }); grava(d + '/index.html', leva(SITE, cat)); }
 console.log(fichas.length, 'páginas');
