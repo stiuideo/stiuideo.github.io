@@ -16,7 +16,7 @@
     {"id": "dd13", "proporcao": 1.333, "cor": "#816a49", "conversa": ["dd12"], "original": "photos/albums/duty-dreams/img13.jpg"}
   ]},
   {"id": "30anos", "endereco": "30-anos", "tipo": "texto", "titulo": "30 anos", "tam": 2, "arquivo": "30-anos.md", "data": "2025-09-22", "lingua": "pt-BR", "grifo": "30 anos, de propósito.", "conversa": ["cat4", "cat1", "cat3"], "original": "texts/posts/30-anos.md"},
-  {"id": "ze", "endereco": "ze-do-caixao", "tipo": "arte", "titulo": "Zé do Caixao", "tam": 3, "proporcao": 0.773, "cor": "#9c3436", "conversa": ["ripley"], "original": "assets/images/illustrations/ze-do-caixao.png", "data": "2024-12"},
+  {"id": "ze", "endereco": "ze-do-caixao", "tipo": "arte", "titulo": "Zé do Caixão", "tam": 3, "proporcao": 0.773, "cor": "#9c3436", "conversa": ["ripley"], "original": "assets/images/illustrations/ze-do-caixao.png", "data": "2024-12"},
   {"id": "chaos", "endereco": "daily-chaos-budget-manager", "tipo": "jogo", "titulo": "Daily Chaos Budget Manager", "tam": 3, "proporcao": 1.261, "cor": "#232724", "lingua": "en", "descricao": "Dodge debt. Catch crumbs. Repeat.\n\nA frantic endless runner where your salary drops slower than your optimism.\n\nMake it through a year. Or don't. Most don't.", "status": "um dia", "conversa": ["primeiro", "cashier"], "original": "assets/images/games/daily_chaos.png"},
   {"id": "coat", "endereco": "dont-forget-your-coat", "tipo": "arte", "titulo": "Don't Forget Your Coat", "tam": 4, "proporcao": 1, "cor": "#d59b94", "conversa": ["monteiro"], "original": "assets/images/illustrations/dont-forget-your-coat.png"},
   {"id": "infancia", "endereco": "childhood", "tipo": "foto", "titulo": "Childhood", "tam": 3, "capa": "cat1", "obras": [
