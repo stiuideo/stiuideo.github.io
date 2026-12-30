@@ -88,7 +88,7 @@ HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `py
 - Na troca (fatia 5), mudar `PASTA` e `SITE` em `oficina/gera.mjs` e os endereços da cabeça de `index.html`, e gerar de novo.
 - `404.html` também é gerado, com caminho absoluto: o GitHub Pages só o usa quando está na raiz, então até a troca ele é visto em `/novo/404.html`.
 - `/#jogos`, `/#fotos` etc. abrem a mesa filtrada. Endereços antigos: `/games/`, `/texts/`, `/photos/` e `/illustrations/` levam a esses filtros (`ANTIGOS` em `paginas.js`). `/social/` não tem desvio, por decisão do autor.
-- **Marca de versão**: o `gera.mjs` põe `?v=...` nos arquivos e `data-v` nos dados, para o navegador não misturar versão velha com nova. Mexeu em qualquer `.js`, `.css`, texto ou `obras.json`: rodar o gerador antes do commit. As imagens não têm marca: ao trocar a imagem de uma obra mantendo o `id`, a antiga pode durar 10 minutos.
+- **Marca de versão**: o `gera.mjs` põe `?v=...` nos `.js` e `.css`, para o navegador não misturar versão velha com nova. A lista e os textos não têm marca: são pedidos com `no-cache`. Assim, editar uma obra só muda a lista e a página dela (cada gravação do Chrome no Windows custa mais de um segundo). Mexeu em `.js` ou `.css`: rodar o gerador antes do commit. As imagens não têm marca: ao trocar a imagem de uma obra mantendo o `id`, a antiga pode durar 10 minutos.
 - No `mesa.js`, caminhos usam `RAIZ`, porque o endereço da página muda quando uma obra abre.
 
 ## Oficina das obras (`oficina/`)

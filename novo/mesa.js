@@ -465,9 +465,8 @@ function veste(t, tom) {
 }
 function trocaTema() { setTimeout(marcaFiltro, 0); st.tema = st.tema === 'claro' ? 'escuro' : 'claro'; salva(); for (const t of sites) { if (calmo.matches) { veste(t, st.tema); avisa(); continue; } t.veu.getAnimations().forEach(x => x.cancel()); anima(t.veu, [{ opacity: 0 }, { opacity: .93 }], 110, { fill: 'forwards' }); setTimeout(() => { veste(t, st.tema); avisa(); t.veu.getAnimations().forEach(x => x.cancel()); anima(t.veu, [{ opacity: .93 }, { opacity: 0 }], 280); }, T(110)); } }
 
-// V: marca de versão posta pelo gera.mjs, para o navegador não misturar arquivo velho com novo
-const V = document.documentElement.dataset.v ? '?v=' + document.documentElement.dataset.v : '';
-const pega = u => fetch(u + V).then(r => { if (!r.ok) throw Error(`${u}: ${r.status}`); return r; });
+// no-cache: o navegador guarda a cópia, mas pergunta ao servidor se ela mudou antes de usar. A lista e os textos chegam sempre em dia
+const pega = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(`${u}: ${r.status}`); return r; });
 const LETRAS = ['400 25px "Cutive Mono"', '400 18px "Courier Prime"', '700 17px "Courier Prime"', '700 42px "Fraunces"'];
 // NAOFICINA só existe quando a Oficina das obras abre a mesa dentro dela, com os arquivos da pasta do autor
 (NAOFICINA ? Promise.resolve(NAOFICINA.lista) : pega(RAIZ + 'obras.json').then(r => r.json())).then(async lista => {

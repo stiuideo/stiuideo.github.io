@@ -31,7 +31,7 @@ const Pasta = (() => {
     for (const f of ['obras.json', ...mudou.map(n => 'textos/' + n)]) if (lido[f] != null) await grava(raiz, `${copia}/${f}`, lido[f]);
     for (const n of mudou) { await grava(site, 'textos/' + n, textos[n]); lido['textos/' + n] = textos[n]; }
     await grava(site, 'obras.json', nova); if (await le(site, 'obras.json') !== nova) throw Error('A lista não foi gravada por inteiro. A anterior está em ' + copia + '.'); lido['obras.json'] = nova;
-    let n = 0; for (const f in paginas) if (await tenta(site, f) !== paginas[f]) { await grava(site, f, paginas[f]); n++; }
+    let n = 0; const F = Object.keys(paginas); await Promise.all(Array.from({ length: 6 }, async () => { while (F.length) { const f = F.shift(); if (await tenta(site, f) !== paginas[f]) { await grava(site, f, paginas[f]); n++; } } }));
     // ficam as 40 cópias mais recentes
     try { const c = await dir(raiz, ['oficina', 'copias']), L = []; for await (const [n] of c.entries()) L.push(n); for (const n of L.sort().slice(0, -40)) await c.removeEntry(n, { recursive: true }); } catch {}
     return { paginas: n, copia };

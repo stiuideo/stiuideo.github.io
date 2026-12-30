@@ -33,8 +33,8 @@ const leva = (site, cat) => `<!DOCTYPE html>
 <a href="${new URL(site).pathname}#${cat}">${cat}</a>
 </html>
 `;
-// marca de versão: muda sozinha quando o arquivo muda, e o navegador busca o novo
-const versiona = (molde, marcas, dados) => Object.entries(marcas).reduce((h, [f, v]) => h.replace(new RegExp(`((?:src|href)="${f.replace('.', '\\.')})(?:\\?v=\\w*)?"`), `$1?v=${v}"`), molde).replace(/<html lang="pt-BR"(?: data-v="\w*")?>/, `<html lang="pt-BR" data-v="${dados}">`);
+// marca de versão do código: só muda quando um .js ou .css muda. A lista e os textos não têm marca, para que editar uma obra só mexa na página dela
+const versiona = (molde, marcas) => Object.entries(marcas).reduce((h, [f, v]) => h.replace(new RegExp(`((?:src|href)="${f.replace('.', '\\.')})(?:\\?v=\\w*)?"`), `$1?v=${v}"`), molde);
 // o jeito de escrever obras.json: uma obra por linha, e as folhas de coleção uma por linha dentro dela
 const linha = v => Array.isArray(v) ? '[' + v.map(linha).join(', ') + ']' : v && typeof v === 'object' ? '{' + Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => JSON.stringify(k) + ': ' + linha(x)).join(', ') + '}' : JSON.stringify(v);
 const escreve = lista => '[\n  ' + lista.map(o => { if (!o.obras) return linha(o); const { obras, ...c } = o; return linha(c).slice(0, -1) + ', "obras": [\n    ' + obras.map(linha).join(',\n    ') + '\n  ]}'; }).join(',\n  ') + '\n]\n';
@@ -45,7 +45,7 @@ const fichas = (lista, textos) => lista.map(o => ({ ...o, trecho: o.tipo === 'te
 // tudo o que é gerado a partir da lista: { caminho: conteúdo }. codigo e textos: { arquivo: conteúdo }, com quebras de linha \n
 async function monta({ lista, molde, codigo, textos, site }) {
   const vistos = new Set(); for (const o of lista) { if (!o.endereco) throw Error(`${o.id}: falta endereco (sugestão: ${apelido(o.titulo)})`); if (o.endereco !== apelido(o.endereco) || RESERVADOS.includes(o.endereco) || vistos.has(o.endereco)) throw Error(`${o.id}: endereço inválido ou repetido, ${o.endereco}`); vistos.add(o.endereco); }
-  const marcas = {}; for (const f of CODIGO) marcas[f] = await sha(codigo[f]); const m = versiona(molde, marcas, await sha(escreve(lista) + Object.keys(textos).sort().map(f => textos[f]).join('')));
+  const marcas = {}; for (const f of CODIGO) marcas[f] = await sha(codigo[f]); const m = versiona(molde, marcas);
   return { 'index.html': m, '404.html': perdida(m, site), ...Object.fromEntries(fichas(lista, textos).map(o => [o.endereco + '/index.html', pagina(m, site, o)])) };
 }
 globalThis.Paginas = { apelido, RESERVADOS, ANTIGOS, CODIGO, leva, escreve, fichas, monta };
