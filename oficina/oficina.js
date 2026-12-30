@@ -130,13 +130,13 @@ function guardar() {
   const L = mudancas(), sem = lista.filter(o => !o.titulo?.trim());
   return [h('div', { class: 'ficha' }, h('h2', {}, 'O que mudou'), h('ul', { class: 'lista' }, L.map(([o, t]) => h('li', {}, o ? mini(o, 'mi') : '', h('div', {}, o ? chamada(o) : 'Mesa', h('small', {}, t))))), sem.length ? h('p', {}, h('b', {}, `${sem.length === 1 ? 'Uma obra está' : sem.length + ' obras estão'} sem título. `), 'É o único campo obrigatório.') : '', bt('guardar na pasta', guardaMesmo, { c: 'forte', off: !L.length || sem.length }))];
 }
-let ultimaCopia = '';
+let ultimaCopia = '', ultimaConta = '';
 async function guardaMesmo(ev) {
   const b = ev.currentTarget; b.disabled = true; b.querySelector('span').textContent = 'guardando...'; const agora = foto(), textos = { ...dados.textos }; for (const o of lista.flatMap(o => o.obras || [o])) if (o.tipo === 'texto' && o.arquivo) textos[o.arquivo] = mds[o.id];
-  try { const r = await Pasta.guarda(copia(lista), textos); dados.textos = textos; ultimaCopia = r.copia; inicio = agora; ultimo = ''; barra(); vaiTela('guardado'); }
+  try { const r = await Pasta.guarda(copia(lista), textos, n => { b.querySelector('span').textContent = `guardando, ${n}...`; }); dados.textos = textos; ultimaCopia = r.copia; ultimaConta = `${r.arquivos} ${r.arquivos === 1 ? 'arquivo' : 'arquivos'} do site em ${r.segundos.toFixed(1).replace('.', ',')} s.`; inicio = agora; ultimo = ''; barra(); vaiTela('guardado'); }
   catch (e) { console.error(e); gaveta(); $('gaveta').firstChild.append(h('p', { class: 'erro', role: 'alert' }, h('b', {}, 'Não consegui guardar. '), e.name === 'NotAllowedError' ? 'O Chrome perdeu a permissão da pasta. Suas mudanças continuam aqui: clique em guardar de novo e aceite.' : e.message)); }
 }
-const guardado = () => { const noAr = dados.ramo === 'main'; return [h('div', { class: 'ficha' }, h('h2', {}, 'Guardado na pasta'), h('p', {}, noAr ? 'Para ir ao ar, no GitHub Desktop:' : 'Para enviar ao GitHub, no GitHub Desktop:'), h('ol', { class: 'passos' }, h('li', {}, 'Escreva uma frase curta em Summary, como "Título do Zé corrigido".'), h('li', {}, `Clique em Commit to ${dados.ramo || 'main'}.`), h('li', {}, 'Clique em Push origin.')), noAr ? '' : h('p', {}, h('b', {}, 'Isso ainda não muda o site no ar'), dados.ramo ? `, porque a branch é a ${dados.ramo}.` : '.'), h('small', { class: 'nota' }, 'Cópia da versão anterior: ' + ultimaCopia))]; };
+const guardado = () => { const noAr = dados.ramo === 'main'; return [h('div', { class: 'ficha' }, h('h2', {}, 'Guardado na pasta'), h('p', {}, h('b', {}, ultimaConta)), h('p', {}, noAr ? 'Para ir ao ar, no GitHub Desktop:' : 'Para enviar ao GitHub, no GitHub Desktop:'), h('ol', { class: 'passos' }, h('li', {}, 'Escreva uma frase curta em Summary, como "Título do Zé corrigido".'), h('li', {}, `Clique em Commit to ${dados.ramo || 'main'}.`), h('li', {}, 'Clique em Push origin.')), noAr ? '' : h('p', {}, h('b', {}, 'Isso ainda não muda o site no ar'), dados.ramo ? `, porque a branch é a ${dados.ramo}.` : '.'), h('small', { class: 'nota' }, 'Cópia da versão anterior: ' + ultimaCopia))]; };
 
 /* ---------- conversa com a mesa e com a pasta ---------- */
 window.OFICINA = {

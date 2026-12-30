@@ -7,7 +7,9 @@ const Pasta = (() => {
   const arquivo = async (d, caminho, criar) => { const P = caminho.split('/'), n = P.pop(); return (await dir(d, P, criar)).getFileHandle(n, { create: !!criar }); };
   const le = async (d, caminho) => lf(await (await (await arquivo(d, caminho)).getFile()).text());
   const tenta = async (d, caminho) => { try { return await le(d, caminho); } catch (e) { if (e.name === 'NotFoundError') return null; throw e; } };
-  const grava = async (d, caminho, conteudo) => { const w = await (await arquivo(d, caminho, true)).createWritable(); await w.write(conteudo); await w.close(); };
+  let feitos = [], conta = () => {}; const grava = async (d, caminho, conteudo) => { const t = performance.now(), w = await (await arquivo(d, caminho, true)).createWritable(); await w.write(conteudo); await w.close(); feitos.push([caminho, Math.round(performance.now() - t)]); conta(feitos.length); };
+  // o código da Oficina quando ela abriu: se um Pull trocar os arquivos com a aba aberta, ela avisa em vez de gravar do jeito antigo
+  const MEU = ['index.html', 'oficina.js', 'pasta.js', 'ponte.js', 'paginas.js'].map(f => 'oficina/' + f); let meu = ''; const leMeu = async () => (await Promise.all(MEU.map(f => tenta(raiz, f)))).join('\n');
   // a última pasta fica lembrada no navegador
   const banco = f => new Promise((k, j) => { const q = indexedDB.open('oficina', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onerror = () => j(q.error); q.onsuccess = () => { try { const r = f(q.result.transaction('p', 'readwrite').objectStore('p')); r.onsuccess = () => k(r.result); r.onerror = () => j(r.error); } catch (e) { j(e); } }; });
   const lembrada = () => banco(s => s.get('pasta')).catch(() => null), lembra = h => banco(s => s.put(h, 'pasta')).catch(() => {});
@@ -15,7 +17,7 @@ const Pasta = (() => {
     if (h) { if (await h.requestPermission({ mode: 'readwrite' }) !== 'granted') throw Error('O Chrome precisa da sua permissão para editar a pasta.'); } else h = await showDirectoryPicker({ id: 'stiuideo', mode: 'readwrite' });
     raiz = h; if (await tenta(h, 'novo/obras.json') != null) { site = await h.getDirectoryHandle('novo'); onde = 'https://stiuideo.com/novo/'; } else if (await tenta(h, 'obras.json') != null && await tenta(h, 'oficina/paginas.js') != null) { site = h; onde = 'https://stiuideo.com/'; }
     else throw Error('Esta não parece a pasta do site. Escolha a pasta stiuideo.github.io inteira. Se for ela, confira no GitHub Desktop se a branch é a novo-site.');
-    await lembra(h); lido = { 'obras.json': await le(site, 'obras.json') }; const lista = JSON.parse(lido['obras.json']), textos = {}, imagens = { mesa: {}, grande: {} };
+    await lembra(h); meu = await leMeu(); lido = { 'obras.json': await le(site, 'obras.json') }; const lista = JSON.parse(lido['obras.json']), textos = {}, imagens = { mesa: {}, grande: {} };
     for await (const [n, f] of (await site.getDirectoryHandle('textos')).entries()) if (f.kind === 'file') textos[n] = lido['textos/' + n] = lf(await (await f.getFile()).text());
     for (const p in imagens) for await (const [n, f] of (await dir(site, ['obras', p])).entries()) if (f.kind === 'file') imagens[p][n.replace(/\.\w+$/, '')] = URL.createObjectURL(await f.getFile());
     const codigo = {}; for (const f of Paginas.CODIGO) codigo[f] = await le(site, f); const fontes = {}; for await (const [n, f] of (await site.getDirectoryHandle('fontes')).entries()) if (f.kind === 'file') fontes[n] = URL.createObjectURL(await f.getFile());
@@ -23,7 +25,8 @@ const Pasta = (() => {
     return { nome: h.name, ramo, lista, textos, imagens, codigo, fontes, molde: await le(site, 'index.html') };
   }
   // guarda: primeiro uma cópia do que será trocado, depois os textos, a lista e as páginas de cada obra
-  async function guarda(lista, textos) {
+  async function guarda(lista, textos, aviso) {
+    const t0 = performance.now(); feitos = []; conta = aviso || (() => {}); if (await leMeu() !== meu) throw Error('A Oficina foi atualizada enquanto esta aba estava aberta. Não guardei nada. Recarregue a página (F5) e refaça a mudança.');
     const nova = Paginas.escreve(lista), mudou = Object.keys(textos).filter(n => textos[n] !== lido['textos/' + n]);
     for (const f of ['obras.json', ...mudou.map(n => 'textos/' + n)]) if (await tenta(site, f) !== (lido[f] ?? null)) throw Error(`O arquivo ${f} mudou fora da Oficina. Para não apagar essa mudança, não guardei nada.`);
     const codigo = {}; for (const f of Paginas.CODIGO) codigo[f] = await le(site, f); const paginas = await Paginas.monta({ lista, molde: await le(site, 'index.html'), codigo, textos, site: onde });
@@ -34,7 +37,7 @@ const Pasta = (() => {
     let n = 0; const F = Object.keys(paginas); await Promise.all(Array.from({ length: 6 }, async () => { while (F.length) { const f = F.shift(); if (await tenta(site, f) !== paginas[f]) { await grava(site, f, paginas[f]); n++; } } }));
     // ficam as 40 cópias mais recentes
     try { const c = await dir(raiz, ['oficina', 'copias']), L = []; for await (const [n] of c.entries()) L.push(n); for (const n of L.sort().slice(0, -40)) await c.removeEntry(n, { recursive: true }); } catch {}
-    return { paginas: n, copia };
+    console.table(feitos); return { paginas: n, copia, arquivos: feitos.length - 1 - mudou.filter(n => lido['textos/' + n] != null && feitos.some(([f]) => f === `${copia}/textos/${n}`)).length, segundos: (performance.now() - t0) / 1000 };
   }
   return { abre, guarda, lembrada, pode: () => 'showDirectoryPicker' in window };
 })();
