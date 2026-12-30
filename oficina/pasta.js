@@ -17,27 +17,34 @@ const Pasta = (() => {
     if (h) { if (await h.requestPermission({ mode: 'readwrite' }) !== 'granted') throw Error('O Chrome precisa da sua permissão para editar a pasta.'); } else h = await showDirectoryPicker({ id: 'stiuideo', mode: 'readwrite' });
     raiz = h; if (await tenta(h, 'novo/obras.json') != null) { site = await h.getDirectoryHandle('novo'); onde = 'https://stiuideo.com/novo/'; } else if (await tenta(h, 'obras.json') != null && await tenta(h, 'oficina/paginas.js') != null) { site = h; onde = 'https://stiuideo.com/'; }
     else throw Error('Esta não parece a pasta do site. Escolha a pasta stiuideo.github.io inteira. Se for ela, confira no GitHub Desktop se a branch é a novo-site.');
-    await lembra(h); meu = await leMeu(); lido = { 'obras.json': await le(site, 'obras.json') }; const lista = JSON.parse(lido['obras.json']), textos = {}, imagens = { mesa: {}, grande: {} };
+    await lembra(h); meu = await leMeu(); lido = { 'obras.json': await le(site, 'obras.json') }; const lista = JSON.parse(lido['obras.json']), textos = {}, imagens = { mesa: {}, grande: {} }, discos = { mesa: {}, grande: {} };
     for await (const [n, f] of (await site.getDirectoryHandle('textos')).entries()) if (f.kind === 'file') textos[n] = lido['textos/' + n] = lf(await (await f.getFile()).text());
-    for (const p in imagens) for await (const [n, f] of (await dir(site, ['obras', p])).entries()) if (f.kind === 'file') imagens[p][n.replace(/\.\w+$/, '')] = URL.createObjectURL(await f.getFile());
+    for (const p in imagens) for await (const [n, f] of (await dir(site, ['obras', p])).entries()) if (f.kind === 'file') { const id = n.replace(/\.\w+$/, ''); imagens[p][id] = URL.createObjectURL(discos[p][id] = await f.getFile()); }
     const codigo = {}; for (const f of Paginas.CODIGO) codigo[f] = await le(site, f); const fontes = {}; for await (const [n, f] of (await site.getDirectoryHandle('fontes')).entries()) if (f.kind === 'file') fontes[n] = URL.createObjectURL(await f.getFile());
     const ramo = ((await tenta(raiz, '.git/HEAD').catch(() => '') || '').match(/refs\/heads\/(.+)/) || [])[1]?.trim() || '';
-    return { nome: h.name, ramo, lista, textos, imagens, codigo, fontes, molde: await le(site, 'index.html') };
+    return { nome: h.name, ramo, lista, textos, imagens, discos, codigo, fontes, molde: await le(site, 'index.html') };
   }
-  // guarda: primeiro uma cópia do que será trocado, depois os textos, a lista e as páginas de cada obra
-  async function guarda(lista, textos, aviso) {
+  // várias gravações ao mesmo tempo: no Windows o Chrome confere cada arquivo gravado, e isso demora
+  const emFila = async (L, f, n = 8) => { L = [...L]; await Promise.all(Array.from({ length: n }, async () => { while (L.length) await f(L.shift()); })); };
+  // guarda: primeiro uma cópia do que será trocado, depois as imagens, os textos, a lista e as páginas. A lista vem depois do que ela cita: se algo falhar no meio, o site continua inteiro
+  // imagens: { id: { mesa, grande } }, só as novas e as trocadas
+  async function guarda(lista, textos, imagens, aviso) {
     const t0 = performance.now(); feitos = []; conta = aviso || (() => {}); if (await leMeu() !== meu) throw Error('A Oficina foi atualizada enquanto esta aba estava aberta. Não guardei nada. Recarregue a página (F5) e refaça a mudança.');
     const nova = Paginas.escreve(lista), mudou = Object.keys(textos).filter(n => textos[n] !== lido['textos/' + n]);
     for (const f of ['obras.json', ...mudou.map(n => 'textos/' + n)]) if (await tenta(site, f) !== (lido[f] ?? null)) throw Error(`O arquivo ${f} mudou fora da Oficina. Para não apagar essa mudança, não guardei nada.`);
     const codigo = {}; for (const f of Paginas.CODIGO) codigo[f] = await le(site, f); const paginas = await Paginas.monta({ lista, molde: await le(site, 'index.html'), codigo, textos, site: onde });
     const d = new Date(), z = v => String(v).padStart(2, '0'), copia = `oficina/copias/${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}h${z(d.getMinutes())}m${z(d.getSeconds())}`;
-    for (const f of ['obras.json', ...mudou.map(n => 'textos/' + n)]) if (lido[f] != null) await grava(raiz, `${copia}/${f}`, lido[f]);
-    for (const n of mudou) { await grava(site, 'textos/' + n, textos[n]); lido['textos/' + n] = textos[n]; }
+    const figuras = Object.entries(imagens).flatMap(([id, x]) => ['mesa', 'grande'].map(p => [`obras/${p}/${id}.webp`, x[p]]));
+    await grava(raiz, `${copia}/obras.json`, lido['obras.json']);
+    await emFila(mudou.filter(n => lido['textos/' + n] != null), n => grava(raiz, `${copia}/textos/${n}`, lido['textos/' + n]));
+    await emFila(figuras, async ([f]) => { let velha; try { velha = await (await (await arquivo(site, f)).getFile()).arrayBuffer(); } catch (e) { if (e.name === 'NotFoundError') return; throw e; } await grava(raiz, `${copia}/${f}`, velha); });
+    await emFila(figuras, ([f, b]) => grava(site, f, b));
+    await emFila(mudou, async n => { await grava(site, 'textos/' + n, textos[n]); lido['textos/' + n] = textos[n]; });
     await grava(site, 'obras.json', nova); if (await le(site, 'obras.json') !== nova) throw Error('A lista não foi gravada por inteiro. A anterior está em ' + copia + '.'); lido['obras.json'] = nova;
-    let n = 0; const F = Object.keys(paginas); await Promise.all(Array.from({ length: 6 }, async () => { while (F.length) { const f = F.shift(); if (await tenta(site, f) !== paginas[f]) { await grava(site, f, paginas[f]); n++; } } }));
+    await emFila(Object.keys(paginas), async f => { if (await tenta(site, f) !== paginas[f]) await grava(site, f, paginas[f]); });
     // ficam as 40 cópias mais recentes
     try { const c = await dir(raiz, ['oficina', 'copias']), L = []; for await (const [n] of c.entries()) L.push(n); for (const n of L.sort().slice(0, -40)) await c.removeEntry(n, { recursive: true }); } catch {}
-    console.table(feitos); return { paginas: n, copia, arquivos: feitos.length - 1 - mudou.filter(n => lido['textos/' + n] != null && feitos.some(([f]) => f === `${copia}/textos/${n}`)).length, segundos: (performance.now() - t0) / 1000 };
+    console.table(feitos); return { copia, arquivos: feitos.filter(([f]) => !f.startsWith(copia)).length, segundos: (performance.now() - t0) / 1000 };
   }
   return { abre, guarda, lembrada, pode: () => 'showDirectoryPicker' in window };
 })();

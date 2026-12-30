@@ -31,3 +31,4 @@ header .bt{border-color:#120b07;box-shadow:0 3px 0 #120b07}.bt svg,.mais svg{wid
 .cab .troca{display:block;max-height:none;padding:0;border:0;background:var(--tinta);color:var(--papel);text-align:center}.troca>*{display:block;width:100%}.troca img{max-height:120px;object-fit:cover}.troca span{padding:6px 4px;font-size:14px;line-height:1.15;font-weight:700}.troca:hover span,.troca.sobre span{background:var(--dest);color:#141414}.troca.sobre{outline:3px solid var(--dest);outline-offset:3px}
 .tiras .op{flex-direction:column}.op button{flex:none;width:100%}
 .nota{display:block;margin-top:5px;font-size:15px;line-height:1.35;opacity:.8}.erro{opacity:1;color:#a5290c;font-weight:700}.campo input[aria-invalid]{border-color:#a5290c}.ficha .mais .bt{border-style:solid;border-radius:22px;background:var(--papel)}.ficha .mais .bt.forte{background:var(--dest)}
+.cab .txt.mini{aspect-ratio:1;font-size:46px}.tiras li:has(.txt)>.op{bottom:auto;top:0}

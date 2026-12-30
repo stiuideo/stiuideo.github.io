@@ -41,7 +41,8 @@ const escreve = lista => '[\n  ' + lista.map(o => { if (!o.obras) return linha(o
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
 const comeco = (md, de) => { const x = md.replace(/<!--[\s\S]*?-->/g, '').split('\n').map(l => l.trim()).filter(l => l && !/^(#|-{3,}|\*{3,})/.test(l)).map(l => l.replace(/^(?:[-*]|\d+\.)\s+/, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*+/g, '')).join(' '); return x.slice(Math.max(0, de ? x.indexOf(de) : 0)); };
 const CODIGO = ['site.css', 'fontes.css', 'mesa.js', 'lupa.js', 'fitas.js', 'texturas.js'];
-const fichas = (lista, textos) => lista.map(o => ({ ...o, trecho: o.tipo === 'texto' && !o.obras ? comeco(textos[o.arquivo] || '', o.trecho_de) : '' })).map(o => ({ ...o, descricao: o.descricao || o.trecho }));
+// coleção de textos é apresentada pelo texto da capa
+const fichas = (lista, textos) => lista.map(o => { if (o.tipo !== 'texto') return { ...o, trecho: '' }; const c = o.obras ? o.obras.find(f => f.id === o.capa) || o.obras[0] : o; return { ...o, grifo: c.grifo, trecho: comeco(textos[c.arquivo] || '', c.trecho_de) }; }).map(o => ({ ...o, descricao: o.descricao || o.trecho }));
 // tudo o que é gerado a partir da lista: { caminho: conteúdo }. codigo e textos: { arquivo: conteúdo }, com quebras de linha \n
 async function monta({ lista, molde, codigo, textos, site }) {
   const vistos = new Set(); for (const o of lista) { if (!o.endereco) throw Error(`${o.id}: falta endereco (sugestão: ${apelido(o.titulo)})`); if (o.endereco !== apelido(o.endereco) || RESERVADOS.includes(o.endereco) || vistos.has(o.endereco)) throw Error(`${o.id}: endereço inválido ou repetido, ${o.endereco}`); vistos.add(o.endereco); }
