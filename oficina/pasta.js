@@ -9,7 +9,7 @@ const Pasta = (() => {
   const tenta = async (d, caminho) => { try { return await le(d, caminho); } catch (e) { if (e.name === 'NotFoundError') return null; throw e; } };
   let feitos = [], conta = () => {}; const grava = async (d, caminho, conteudo) => { const t = performance.now(), w = await (await arquivo(d, caminho, true)).createWritable(); await w.write(conteudo); await w.close(); feitos.push([caminho, Math.round(performance.now() - t)]); conta(feitos.length); };
   // o código da Oficina quando ela abriu: se um Pull trocar os arquivos com a aba aberta, ela avisa em vez de gravar do jeito antigo
-  const MEU = ['index.html', 'oficina.js', 'pasta.js', 'ponte.js', 'paginas.js'].map(f => 'oficina/' + f); let meu = ''; const leMeu = async () => (await Promise.all(MEU.map(f => tenta(raiz, f)))).join('\n');
+  const MEU = ['index.html', 'oficina.js', 'pasta.js', 'ponte.js', 'cartao.js', 'paginas.js'].map(f => 'oficina/' + f); let meu = ''; const leMeu = async () => (await Promise.all(MEU.map(f => tenta(raiz, f)))).join('\n');
   // a lixeira mora em oficina/lixeira, fora do Git: lixeira.json com as fichas e os textos, e as imagens ao lado
   const LIXO = 'oficina/lixeira', FICHAS = LIXO + '/lixeira.json', escreveLixo = L => JSON.stringify(L, null, 1) + '\n';
   const existe = async (d, caminho) => { try { return await (await arquivo(d, caminho)).getFile(); } catch (e) { if (e.name === 'NotFoundError' || e.name === 'TypeMismatchError') return null; throw e; } };
@@ -29,17 +29,20 @@ const Pasta = (() => {
     // uma obra que está na mesa não está na lixeira, mesmo que um guardar tenha parado no meio
     const naMesa = new Set(lista.flatMap(o => [o, ...(o.obras || []), ...(o.prints || [])]).map(o => o.id)), lixeira = []; lido[FICHAS] = await tenta(raiz, FICHAS);
     if (lido[FICHAS]) try { lixeira.push(...JSON.parse(lido[FICHAS]).filter(x => ![x.o, ...(x.o.obras || [])].some(o => naMesa.has(o.id)))); } catch { throw Error('A lista da lixeira está estragada (oficina/lixeira/lixeira.json). Não abri nada, para não perder o que está nela.'); }
+    // de que obras já existe a imagem do link, no site e na lixeira
+    const links = async (d, P) => { const L = new Set(); try { for await (const [n] of (await dir(d, P)).entries()) L.add(n.replace(/\.jpg$/, '')); } catch (e) { if (e.name !== 'NotFoundError') throw e; } return L; }, linksSite = await links(site, ['compartilhar']), linksLixo = await links(raiz, [...LIXO.split('/'), 'compartilhar']);
     const naLixeira = {}; for (const id of lixeira.flatMap(x => [x.o, ...(x.o.obras || []), ...(x.o.prints || [])]).map(o => o.id)) for (const p in imagens) { const g = await existe(raiz, `${LIXO}/${p}/${id}.webp`); if (!g) continue; imagens[p][id] = URL.createObjectURL(discos[p][id] = g); if (p === 'mesa') naLixeira[id] = imagens[p][id]; }
     const codigo = {}; for (const f of Paginas.CODIGO) codigo[f] = await le(site, f); const fontes = {}; for await (const [n, f] of (await site.getDirectoryHandle('fontes')).entries()) if (f.kind === 'file') fontes[n] = URL.createObjectURL(await f.getFile());
     const ramo = ((await tenta(raiz, '.git/HEAD').catch(() => '') || '').match(/refs\/heads\/(.+)/) || [])[1]?.trim() || '';
-    return { nome: h.name, ramo, lista, lixeira, naLixeira, textos, imagens, discos, codigo, fontes, molde: await le(site, 'index.html') };
+    return { nome: h.name, ramo, lista, lixeira, naLixeira, linksSite, linksLixo, textos, imagens, discos, codigo, fontes, molde: await le(site, 'index.html') };
   }
   // várias gravações ao mesmo tempo: no Windows o Chrome confere cada arquivo gravado, e isso demora
   const emFila = async (L, f, n = 8) => { L = [...L]; await Promise.all(Array.from({ length: n }, async () => { while (L.length) await f(L.shift()); })); };
   // guarda: primeiro uma cópia do que será trocado, depois as imagens, os textos, a lista e as páginas. A lista vem depois do que ela cita: se algo falhar no meio, o site continua inteiro
   // imagens: { id: { mesa, grande } }, só as novas e as trocadas. saem: { imagens, textos, enderecos } que a lista não cita mais. voltam: endereços que a lista não tinha
+  // cartoes: { endereco: jpg }, as imagens de link que mudaram. saem.links: as que ainda servem e vão para a lixeira com a obra
   // lixo: { itens, imagens, ids }: o que a lixeira passa a ter, as imagens que faltam nela e todas as que ela usa
-  async function guarda({ lista, textos, imagens, saem, voltam, lixo }, aviso) {
+  async function guarda({ lista, textos, imagens, cartoes, saem, voltam, lixo }, aviso) {
     const t0 = performance.now(); feitos = []; tirados = 0; conta = aviso || (() => {}); if (await leMeu() !== meu) throw Error('A Oficina foi atualizada enquanto esta aba estava aberta. Não guardei nada. Recarregue a página (F5) e refaça a mudança.');
     const nova = Paginas.escreve(lista), mudou = Object.keys(textos).filter(n => textos[n] !== lido['textos/' + n]), T = [...mudou, ...saem.textos];
     for (const f of ['obras.json', ...T.map(n => 'textos/' + n)]) if (await tenta(site, f) !== (lido[f] ?? null)) throw Error(`O arquivo ${f} mudou fora da Oficina. Para não apagar essa mudança, não guardei nada.`);
@@ -54,11 +57,12 @@ const Pasta = (() => {
     await emFila(F, async ([f]) => { const velha = await existe(site, f); if (velha) await grava(raiz, `${copia}/${f}`, await velha.arrayBuffer()); });
     // 2. a lixeira recebe o que vai sair. O que está voltando só deixa a lixeira no fim
     await emFila(figuras(lixo.imagens, LIXO), ([f, b]) => grava(raiz, f, b));
-    const links = new Set(lixo.itens.map(x => x.o.endereco)), link = e => `compartilhar/${e}.jpg`; for (const e of saem.enderecos) if (links.has(e)) { const g = await existe(site, link(e)); if (g) await grava(raiz, `${LIXO}/${link(e)}`, await g.arrayBuffer()); }
+    const links = new Set(lixo.itens.map(x => x.o.endereco)), link = e => `compartilhar/${e}.jpg`; for (const e of saem.links) { const g = await existe(site, link(e)); if (g) await grava(raiz, `${LIXO}/${link(e)}`, await g.arrayBuffer()); }
     const ids = new Set(lixo.itens.map(x => x.o.id)); await gravaLixo([...lixo.itens, ...JSON.parse(lido[FICHAS] || '[]').filter(x => !ids.has(x.o.id))]);
     // 3. o site
     await emFila(F, ([f, b]) => grava(site, f, b));
-    for (const e of voltam) if (!await existe(site, link(e))) { const g = await existe(raiz, `${LIXO}/${link(e)}`); if (g) await grava(site, link(e), await g.arrayBuffer()); }
+    await emFila(Object.entries(cartoes), ([e, b]) => grava(site, link(e), b));
+    for (const e of voltam) if (!cartoes[e] && !await existe(site, link(e))) { const g = await existe(raiz, `${LIXO}/${link(e)}`); if (g) await grava(site, link(e), await g.arrayBuffer()); }
     await emFila(mudou, async n => { await grava(site, 'textos/' + n, textos[n]); lido['textos/' + n] = textos[n]; });
     if (nova !== lido['obras.json']) { await grava(site, 'obras.json', nova); if (await le(site, 'obras.json') !== nova) throw Error('A lista não foi gravada por inteiro. A anterior está em ' + copia + '.'); lido['obras.json'] = nova; }
     await emFila(Object.keys(paginas), async f => { if (await tenta(site, f) !== paginas[f]) await grava(site, f, paginas[f]); });

@@ -33,3 +33,4 @@ header .bt{border-color:#120b07;box-shadow:0 3px 0 #120b07}.bt svg,.mais svg{wid
 .nota{display:block;margin-top:5px;font-size:15px;line-height:1.35;opacity:.8}.erro{opacity:1;color:#a5290c;font-weight:700}.campo input[aria-invalid]{border-color:#a5290c}.ficha .mais .bt{border-style:solid;border-radius:22px;background:var(--papel)}.ficha .mais .bt.forte{background:var(--dest)}
 .cab .txt.mini{aspect-ratio:1;font-size:46px}.tiras li:has(.txt)>.op{bottom:auto;top:0}
 [hidden]{display:none!important}
+.previa:not(:empty){margin:4px 0 14px;padding:0 0 12px;background:#fff;box-shadow:1px 1px 0 var(--tinta),2px 2px 0 var(--tinta),3px 3px 0 var(--tinta)}.previa img{display:block;width:100%;aspect-ratio:1200/630;margin-bottom:10px}.previa :is(b,small){display:block;padding:0 14px;overflow-wrap:anywhere}.previa small{font-size:15px;opacity:.75}

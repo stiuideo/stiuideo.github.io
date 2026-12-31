@@ -31,8 +31,8 @@ Este repositório é público: não escreva aqui nada pessoal, senha ou chave.
 - [x] **4a. Oficina: abrir e editar**: abre a pasta no Chrome, edita campos, textos, ordem, tamanho, capa e "conversa com", e guarda.
 - [x] **4b. Adicionar**: obras novas, trocar imagem ou capa, prints, obra única que vira coleção (e volta), coleções de textos, ficha de cada folha.
 - [x] **4c. Tirar**: tirar obras, folhas e prints, lixeira que dura entre uma sessão e outra, página, imagens e texto de quem saiu deixam o site.
-- [ ] **4d. Fechar o pacote**: gerar as imagens de compartilhamento na própria Oficina (`cartao.js`).
-- [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo. Rodar `gera.mjs` com `--antigos`, tirar o `noindex` (menos da 404) e deixar `/social/` sumir.
+- [x] **4d. Fechar o pacote**: a Oficina desenha a imagem do link de cada obra (`cartao.js`), com prévia na ficha.
+- [ ] **5. Troca**: checklist manual do autor, o novo vai para a raiz, com volta fácil ao antigo. Rodar `gera.mjs` com `--antigos` (isso também refaz `compartilhar/mesa.jpg`, a imagem do link da home, que a Oficina não faz), tirar o `noindex` (menos da 404) e deixar `/social/` sumir.
 - Depois: "Sobre Mim" (fotos, textos e um grafo navegável de referências; a porta é a máquina de escrever Hermes Baby laranja avermelhada) e o grafo das obras ligadas por "conversa com".
 
 ## Arquitetura das obras
@@ -100,6 +100,7 @@ HTML, CSS e JavaScript puros, sem etapa de build e sem dependências. Rodar: `py
 - Guardar: recusa se os arquivos mudaram por fora, faz cópia em `oficina/copias/` (fora do Git, as 40 últimas), grava imagens, textos, lista e páginas, nessa ordem e só o que mudou. Endereço, nome do arquivo de texto e `lingua` nascem ao guardar.
 - Imagens novas vivem na memória em dois tamanhos (`FONTE`, em `oficina.js`); `segura(id)` copia a da pasta para a memória antes de trocá-la, para o desfazer funcionar depois de guardar.
 - Os `id` nascem do nome do arquivo (`livre`), sem repetir nem usar nomes que o Windows recusa. Coleção que nasce de obra única ganha `-col`.
+- Imagem do link: refeita ao guardar só quando muda o que aparece nela (`retrato`, em `oficina.js`) ou quando falta em `compartilhar/`. Se falhar, o resto é guardado e ela é tentada de novo depois.
 - **Lixeira**: `oficina/lixeira/` (fora do Git): `lixeira.json` com as fichas, os textos e o lugar de cada item, e as imagens ao lado. Ordem ao guardar: a lixeira recebe, o site muda, e só então os arquivos saem; o que volta só deixa a lixeira no fim. Uma queda no meio não perde nada: manter assim. Endereço de obra na lixeira fica reservado. Esvaziar vale ao guardar, e aí não há desfazer.
 - Sem "versões anteriores": o autor usa o Git para isso. Arquivos do Windows podem vir com CRLF: comparar sempre com `\n`.
 

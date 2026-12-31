@@ -24,7 +24,7 @@ if (!process.argv.includes('--paginas')) {
   await p.addScriptTag({ url: raiz + 'oficina/cartao.js' });
   for (const o of fichas) {
     const folhas = o.tipo === 'texto' ? [] : o.obras ? [o.capa, ...o.obras.map(f => f.id).filter(i => i !== o.capa)].slice(0, 3) : [o.id], r = o.obras ? o.obras.find(f => f.id === o.capa)?.proporcao : o.proporcao;
-    const d = await p.evaluate(async ([o, us]) => { const I = await Promise.all(us.map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; })); return (await desenhaCartao(o, I)).toDataURL('image/jpeg', .84); }, [{ ...o, obras: null, r }, folhas.map(f => `${raiz}${PASTA}obras/grande/${f}.webp`)]);
+    const d = await p.evaluate(async ([o, us]) => { const I = await Promise.all(us.map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; })); return (await desenhaCartao(o, I)).toDataURL('image/jpeg', .84); }, [{ ...o, folhas: o.tipo === 'texto' && o.obras?.length, obras: null, r }, folhas.map(f => `${raiz}${PASTA}obras/grande/${f}.webp`)]);
     grava(`${PASTA}compartilhar/${o.endereco}.jpg`, Buffer.from(d.split(',')[1], 'base64'));
   }
   await b.close(); srv.close(); console.log(fichas.length + 1, 'imagens');
