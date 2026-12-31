@@ -32,3 +32,4 @@ header .bt{border-color:#120b07;box-shadow:0 3px 0 #120b07}.bt svg,.mais svg{wid
 .tiras .op{flex-direction:column}.op button{flex:none;width:100%}
 .nota{display:block;margin-top:5px;font-size:15px;line-height:1.35;opacity:.8}.erro{opacity:1;color:#a5290c;font-weight:700}.campo input[aria-invalid]{border-color:#a5290c}.ficha .mais .bt{border-style:solid;border-radius:22px;background:var(--papel)}.ficha .mais .bt.forte{background:var(--dest)}
 .cab .txt.mini{aspect-ratio:1;font-size:46px}.tiras li:has(.txt)>.op{bottom:auto;top:0}
+[hidden]{display:none!important}

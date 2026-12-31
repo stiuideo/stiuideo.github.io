@@ -51,7 +51,7 @@ const chamada = id => { const C = COL[DONO[id]], o = obras[id]; return C && o.ti
 const vizinhas = k => { const V = new Map(); for (const f of [...(COL[k].conversa || []), ...COL[k].folhas.flatMap(id => obras[id].fio)]) { const c = COL[f] ? f : DONO[f]; if (c === k || !c && !obras[f]) continue; V.set(c || f, c ? { id: PILHA.capas[c], col: 1 } : { id: f }); } return [...V.values()].slice(0, 3); };
 
 // com quem uma obra conversa, em ids de folha: uma coleção citada entra pela capa
-const fios = (t, id) => [...new Set((obras[id].fio || []).map(f => COL[f] ? PILHA.capas[f] : f))].filter(f => t.els[f] && f !== id).slice(0, 3);
+const fios = (t, id) => [...new Set((obras[id].fio || []).map(f => COL[f] ? PILHA.capas[f] : f))].filter(f => obras[f] && t.els[f] && f !== id).slice(0, 3);
 // texto de coleção abre inteiro, como qualquer texto, e o voltar leva à coleção; imagem de coleção abre a lupa
 const textoDeCol = id => !!DONO[id] && obras[id].tipo === 'texto';
 
